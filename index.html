@@ -7,9 +7,10 @@
   <link rel="icon" type="image/png" href="img/isotipo.png" />
   <link rel="apple-touch-icon" href="img/isotipo.png" />
   <script>
-    // Precarga y resolución en paralelo de las fotos del banner ANTES de Tailwind (elimina la espera por 404 en cascada)
+    // Precarga prioritaria del primer banner (img2) ANTES de Tailwind para evitar pantallazo vacío al abrir
     (function () {
-      const HERO_BASES = ['Img/Inicio/banner/img2', 'Img/Inicio/banner/img1', 'Img/Inicio/banner/img3'];
+      const PRIMARY_BASE = 'Img/Inicio/banner/img2';
+      const SECONDARY_BASES = ['Img/Inicio/banner/img1', 'Img/Inicio/banner/img3'];
       const CACHE_KEY = 'luha_hero_img_resolved_v1';
       let cached = {};
       try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) {}
@@ -17,6 +18,13 @@
       window.__HERO_RESOLVED = {};
       window.__HERO_FAILED = {};
       window.__HERO_LISTENERS = {};
+
+      let secondaryStarted = false;
+      function startSecondaryProbes() {
+        if (secondaryStarted) return;
+        secondaryStarted = true;
+        SECONDARY_BASES.forEach((base) => resolveBase(base, false));
+      }
 
       function notify(base, url) {
         if (url) {
@@ -31,20 +39,23 @@
           cbs.forEach((fn) => fn(url));
           delete window.__HERO_LISTENERS[base];
         }
+        if (base === PRIMARY_BASE) startSecondaryProbes();
       }
 
-      function probeInParallel(base) {
+      function probeInParallel(base, isPrimary) {
         const lower = base.replace(/^Img\//, 'img/');
+        const allLower = base.replace(/^Img\/Inicio\//, 'img/inicio/');
         const candidates = [
-          `${lower}.jpeg`, `${lower}.jpg`, `${lower}.png`, `${lower}.webp`,
-          `${base}.jpeg`, `${base}.jpg`, `${base}.png`, `${base}.webp`
+          `${lower}.jpeg`, `${lower}.png`, `${lower}.jpg`, `${lower}.webp`,
+          `${base}.jpeg`, `${base}.png`, `${base}.jpg`, `${base}.webp`,
+          `${allLower}.jpeg`, `${allLower}.png`
         ];
         let done = false;
         let remaining = candidates.length;
         candidates.forEach((url) => {
           const im = new Image();
           im.decoding = 'sync';
-          if ('fetchPriority' in im && base.endsWith('img2')) im.fetchPriority = 'high';
+          if ('fetchPriority' in im && isPrimary) im.fetchPriority = 'high';
           im.onload = () => {
             if (done) return;
             done = true;
@@ -58,29 +69,65 @@
         });
       }
 
-      HERO_BASES.forEach((base) => {
+      function resolveBase(base, isPrimary) {
         const savedUrl = cached[base];
         if (savedUrl) {
           const link = document.createElement('link');
           link.rel = 'preload';
           link.as = 'image';
           link.href = savedUrl;
+          if (isPrimary) link.setAttribute('fetchpriority', 'high');
           document.head.appendChild(link);
 
           const im = new Image();
           im.decoding = 'sync';
-          if ('fetchPriority' in im && base.endsWith('img2')) im.fetchPriority = 'high';
+          if ('fetchPriority' in im && isPrimary) im.fetchPriority = 'high';
           im.onload = () => notify(base, savedUrl);
           im.onerror = () => {
             delete cached[base];
             try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch (e) {}
-            probeInParallel(base);
+            probeInParallel(base, isPrimary);
           };
           im.src = savedUrl;
         } else {
-          probeInParallel(base);
+          probeInParallel(base, isPrimary);
         }
-      });
+      }
+
+      window.__bindHeroImg = function (imgEl, base) {
+        if (!imgEl) return;
+        const apply = (url) => {
+          if (url) {
+            if (imgEl.getAttribute('src') !== url) imgEl.src = url;
+            imgEl.style.display = '';
+            const reveal = () => imgEl.classList.add('is-ready');
+            if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
+            else imgEl.addEventListener('load', reveal, { once: true });
+            const fallback = imgEl.nextElementSibling;
+            if (fallback) fallback.classList.add('hidden');
+          } else {
+            imgEl.style.display = 'none';
+            const fallback = imgEl.nextElementSibling;
+            if (fallback) fallback.classList.remove('hidden');
+          }
+        };
+
+        if (window.__HERO_RESOLVED[base]) {
+          apply(window.__HERO_RESOLVED[base]);
+        } else if (cached[base]) {
+          apply(cached[base]);
+          window.__HERO_LISTENERS[base] = window.__HERO_LISTENERS[base] || [];
+          window.__HERO_LISTENERS[base].push((url) => { if (url !== cached[base]) apply(url); });
+        } else if (window.__HERO_FAILED[base]) {
+          apply(null);
+        } else {
+          window.__HERO_LISTENERS[base] = window.__HERO_LISTENERS[base] || [];
+          window.__HERO_LISTENERS[base].push(apply);
+        }
+      };
+
+      resolveBase(PRIMARY_BASE, true);
+      setTimeout(startSecondaryProbes, 350);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -173,7 +220,7 @@
       min-height: 440px;
       max-height: 640px;
       padding-top: 0;
-      background: linear-gradient(145deg, #1e2247 0%, #243c2c 55%, #1e2247 100%);
+      background: linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%);
       border-bottom: 1px solid var(--border-wire);
       overflow: hidden;
       display: flex;
@@ -296,6 +343,13 @@
       object-fit: cover;
       object-position: center;
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .hero-full-bg.is-ready,
+    svg.hero-full-bg {
+      opacity: 1;
     }
 
     /* Carrusel interior del Banner Hero */
@@ -1450,8 +1504,50 @@
       <section id="inicio" class="hero-block" aria-label="Banner principal LUHA Friends">
         <div class="hero-carousel-viewport" id="hero-viewport" onmouseenter="pauseHero()" onmouseleave="resumeHero()">
           <div class="hero-carousel-track" id="hero-track">
-            <!-- Renderizado por JS -->
+            <!-- Slide 1 pre-renderizado en HTML para carga instantánea sin pantallazo vacío -->
+            <div class="hero-card-slide relative" data-ssr-slide="0" style="background: linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%);">
+              <img id="hero-img-0"
+                   data-hero-base="Img/Inicio/banner/img2"
+                   alt="Esta Navidad, ellos también estrenan"
+                   fetchpriority="high"
+                   decoding="sync"
+                   class="hero-full-bg" />
+              <svg viewBox="0 0 280 250" class="hidden hero-full-bg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
+                <rect width="280" height="250" fill="#9ed1dd"/>
+                <ellipse cx="140" cy="222" rx="92" ry="18" fill="#1e2247" fill-opacity="0.14"/>
+                <path d="M88 86 C64 74, 56 110, 72 134 C80 144, 94 134, 98 116 Z" fill="#fd8040"/>
+                <path d="M192 86 C216 74, 224 110, 208 134 C200 144, 186 134, 182 116 Z" fill="#fd8040"/>
+                <path d="M86 226 C86 178, 108 156, 140 156 C172 156, 194 178, 194 226 Z" fill="#ffffff" stroke="#1e2247" stroke-width="3"/>
+                <ellipse cx="140" cy="110" rx="50" ry="45" fill="#fff9ee" stroke="#1e2247" stroke-width="3"/>
+                <circle cx="121" cy="103" r="5.5" fill="#1e2247"/><circle cx="123" cy="101" r="1.8" fill="#ffffff"/>
+                <circle cx="159" cy="103" r="5.5" fill="#1e2247"/><circle cx="161" cy="101" r="1.8" fill="#ffffff"/>
+                <ellipse cx="140" cy="124" rx="16" ry="12" fill="#ffffff"/>
+                <path d="M133 118 Q140 113 147 118 Q145 125 140 126 Q135 125 133 118 Z" fill="#1e2247"/>
+                <path d="M132 130 Q140 137 148 130" fill="none" stroke="#1e2247" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M94 150 Q140 166 186 150 L170 194 Q140 214 110 194 Z" fill="#86bd3e"/>
+                <circle cx="140" cy="178" r="5" fill="#fdcf3e"/>
+              </svg>
+              <div class="relative z-10 w-full">
+                <div class="hero-copy-box max-w-[660px] text-center md:text-left">
+                  <div>
+                    <h1 class="text-[28px] sm:text-[36px] lg:text-[48px] font-black text-white leading-[1.08] tracking-tight">
+                      Esta Navidad, ellos<br />también estrenan
+                    </h1>
+                    <p class="mt-3 text-[16px] sm:text-[18px] lg:text-[19.5px] text-white/95 w-full leading-[1.38] font-normal">
+                      Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden sm:inline" /> reunión familiar.
+                    </p>
+                  </div>
+                  <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    <button type="button" onclick="goCollection('Navidad')"
+                            class="px-6 py-3 rounded-full bg-green hover:bg-yellow text-navy font-bold text-xs sm:text-[13px] transition">
+                      Descúbrela
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+          <script>if (window.__bindHeroImg) window.__bindHeroImg(document.getElementById('hero-img-0'), 'Img/Inicio/banner/img2');</script>
 
           <div class="hero-dots-capsule" role="tablist" aria-label="Diapositivas del banner">
             <button type="button" onclick="goHeroSlide(0)" class="hero-dot-btn active" aria-label="Slide 1"></button>
@@ -3949,7 +4045,7 @@
         btnText: 'Descúbrela',
         btnAction: "goCollection('Navidad')",
         imageBase: 'Img/Inicio/banner/img2',
-        slideBg: 'linear-gradient(145deg, #1e2247 0%, #243c2c 55%, #1e2247 100%)',
+        slideBg: 'linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%)',
         garmentColor: '#86bd3e',
         earColor: '#fd8040',
         titleClass: 'text-white',
@@ -4688,43 +4784,20 @@
     // BLOQUE 1: HERO CARRUSEL (50vh, 3 CARDS)
     // =========================================================================
     function bindHeroImage(imgEl, base) {
-      const apply = (url) => {
-        if (url) {
-          imgEl.src = url;
-          imgEl.style.display = '';
-          const fallback = imgEl.nextElementSibling;
-          if (fallback) fallback.classList.add('hidden');
-        } else {
-          imgEl.style.display = 'none';
-          const fallback = imgEl.nextElementSibling;
-          if (fallback) fallback.classList.remove('hidden');
-        }
-      };
-
-      if (window.__HERO_RESOLVED && window.__HERO_RESOLVED[base]) {
-        apply(window.__HERO_RESOLVED[base]);
-      } else if (window.__HERO_FAILED && window.__HERO_FAILED[base]) {
-        apply(null);
-      } else {
-        window.__HERO_LISTENERS = window.__HERO_LISTENERS || {};
-        window.__HERO_LISTENERS[base] = window.__HERO_LISTENERS[base] || [];
-        window.__HERO_LISTENERS[base].push(apply);
+      if (window.__bindHeroImg) {
+        window.__bindHeroImg(imgEl, base);
       }
     }
 
-    function renderHeroSlides() {
-      const track = $('hero-track');
-      track.style.transition = 'none';
-      track.style.transform = 'translate3d(0, 0, 0)';
-      track.innerHTML = HERO_SLIDES.map((s, idx) => {
-        const readyUrl = (window.__HERO_RESOLVED && window.__HERO_RESOLVED[s.imageBase]) || '';
-        return `
+    function buildHeroSlideHTML(s, idx) {
+      const readyUrl = (window.__HERO_RESOLVED && window.__HERO_RESOLVED[s.imageBase]) || '';
+      return `
         <div class="hero-card-slide relative" style="background: ${s.slideBg};">
           <img ${readyUrl ? `src="${esc(readyUrl)}"` : 'style="display:none;"'}
                data-hero-base="${s.imageBase}"
                alt="${esc(s.altTitle || s.title)}"
                ${idx === 0 ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'}
-               class="hero-full-bg" />
+               class="hero-full-bg${readyUrl ? ' is-ready' : ''}" />
           <svg viewBox="0 0 280 250" class="hidden hero-full-bg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
             <rect width="280" height="250" fill="#9ed1dd"/>
             <ellipse cx="140" cy="222" rx="92" ry="18" fill="#1e2247" fill-opacity="0.14"/>
@@ -4761,10 +4834,24 @@
             </div>
           </div>
         </div>`;
-      }).join('');
+    }
+
+    function renderHeroSlides() {
+      const track = $('hero-track');
+      track.style.transition = 'none';
+      track.style.transform = 'translate3d(0, 0, 0)';
+
+      const hasSsrFirst = Boolean(track.querySelector('[data-ssr-slide="0"]'));
+      if (hasSsrFirst) {
+        if (track.children.length === 1) {
+          track.insertAdjacentHTML('beforeend', HERO_SLIDES.slice(1).map((s, i) => buildHeroSlideHTML(s, i + 1)).join(''));
+        }
+      } else {
+        track.innerHTML = HERO_SLIDES.map((s, idx) => buildHeroSlideHTML(s, idx)).join('');
+      }
 
       track.querySelectorAll('img[data-hero-base]').forEach((imgEl) => {
-        if (!imgEl.getAttribute('src')) {
+        if (!imgEl.getAttribute('src') || !imgEl.classList.contains('is-ready')) {
           bindHeroImage(imgEl, imgEl.dataset.heroBase);
         }
       });
