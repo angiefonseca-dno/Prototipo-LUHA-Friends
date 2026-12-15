@@ -7,127 +7,91 @@
   <link rel="icon" type="image/png" href="img/isotipo.png" />
   <link rel="apple-touch-icon" href="img/isotipo.png" />
   <script>
-    // Precarga prioritaria del primer banner (img2) ANTES de Tailwind para evitar pantallazo vacío al abrir
+    // Precarga y fallback robusto para banners de escritorio y móvil (sin ocultar imágenes por defecto)
     (function () {
-      const PRIMARY_BASE = 'Img/Inicio/banner/img2';
-      const SECONDARY_BASES = ['Img/Inicio/banner/img1', 'Img/Inicio/banner/img3'];
-      const CACHE_KEY = 'luha_hero_img_resolved_v1';
+      const CACHE_KEY = 'luha_hero_img_resolved_v3';
       let cached = {};
       try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}; } catch (e) {}
 
       window.__HERO_RESOLVED = {};
-      window.__HERO_FAILED = {};
       window.__HERO_LISTENERS = {};
 
-      let secondaryStarted = false;
-      function startSecondaryProbes() {
-        if (secondaryStarted) return;
-        secondaryStarted = true;
-        SECONDARY_BASES.forEach((base) => resolveBase(base, false));
+      function buildCandidates(base) {
+        const isMovil = /\/movil\//i.test(base);
+        const variants = isMovil
+          ? [
+              base,
+              base.replace(/^img\/inicio\//, 'img/Inicio/'),
+              base.replace(/^img\/inicio\//, 'Img/Inicio/'),
+              base.replace(/\/movil\//, '/Movil/'),
+              base.replace(/^img\/inicio\//, 'img/Inicio/').replace(/\/movil\//, '/Movil/'),
+              base.replace(/^img\/inicio\//, 'Img/Inicio/').replace(/\/movil\//, '/Movil/')
+            ]
+          : [
+              base.replace(/^Img\//, 'img/'),
+              base,
+              base.replace(/^Img\/Inicio\//, 'img/inicio/'),
+              base.replace(/^Img\/Inicio\//, 'Img/inicio/')
+            ];
+        const exts = isMovil ? ['jpg', 'jpeg', 'png', 'webp'] : ['jpeg', 'png', 'jpg', 'webp'];
+        const list = [];
+        variants.forEach((v) => {
+          exts.forEach((ext) => {
+            const u = `${v}.${ext}`;
+            if (!list.includes(u)) list.push(u);
+          });
+        });
+        return list;
       }
 
-      function notify(base, url) {
-        if (url) {
+      window.__heroCandidates = buildCandidates;
+
+      window.__heroInitialSrc = function (base) {
+        if (window.__HERO_RESOLVED[base]) return window.__HERO_RESOLVED[base];
+        if (cached[base]) return cached[base];
+        return buildCandidates(base)[0];
+      };
+
+      window.__heroImgLoaded = function (imgEl) {
+        if (!imgEl) return;
+        const base = imgEl.dataset.heroDesktop || imgEl.dataset.heroMobile;
+        const url = imgEl.getAttribute('src');
+        if (base && url) {
           window.__HERO_RESOLVED[base] = url;
           cached[base] = url;
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch (e) {}
-        } else {
-          window.__HERO_FAILED[base] = true;
         }
-        const cbs = window.__HERO_LISTENERS[base];
-        if (cbs) {
-          cbs.forEach((fn) => fn(url));
-          delete window.__HERO_LISTENERS[base];
-        }
-        if (base === PRIMARY_BASE) startSecondaryProbes();
-      }
+        imgEl.style.display = '';
+        const slide = imgEl.closest('.hero-card-slide');
+        const svg = slide && slide.querySelector('svg.hero-fallback-svg');
+        if (svg) svg.classList.add('hidden');
+      };
 
-      function probeInParallel(base, isPrimary) {
-        const lower = base.replace(/^Img\//, 'img/');
-        const allLower = base.replace(/^Img\/Inicio\//, 'img/inicio/');
-        const candidates = [
-          `${lower}.jpeg`, `${lower}.png`, `${lower}.jpg`, `${lower}.webp`,
-          `${base}.jpeg`, `${base}.png`, `${base}.jpg`, `${base}.webp`,
-          `${allLower}.jpeg`, `${allLower}.png`
-        ];
-        let done = false;
-        let remaining = candidates.length;
-        candidates.forEach((url) => {
-          const im = new Image();
-          im.decoding = 'sync';
-          if ('fetchPriority' in im && isPrimary) im.fetchPriority = 'high';
-          im.onload = () => {
-            if (done) return;
-            done = true;
-            notify(base, url);
-          };
-          im.onerror = () => {
-            remaining--;
-            if (!done && remaining <= 0) notify(base, null);
-          };
-          im.src = url;
-        });
-      }
-
-      function resolveBase(base, isPrimary) {
-        const savedUrl = cached[base];
-        if (savedUrl) {
-          const link = document.createElement('link');
-          link.rel = 'preload';
-          link.as = 'image';
-          link.href = savedUrl;
-          if (isPrimary) link.setAttribute('fetchpriority', 'high');
-          document.head.appendChild(link);
-
-          const im = new Image();
-          im.decoding = 'sync';
-          if ('fetchPriority' in im && isPrimary) im.fetchPriority = 'high';
-          im.onload = () => notify(base, savedUrl);
-          im.onerror = () => {
-            delete cached[base];
-            try { localStorage.setItem(CACHE_KEY, JSON.stringify(cached)); } catch (e) {}
-            probeInParallel(base, isPrimary);
-          };
-          im.src = savedUrl;
-        } else {
-          probeInParallel(base, isPrimary);
-        }
-      }
-
-      window.__bindHeroImg = function (imgEl, base) {
+      window.__heroImgFallback = function (imgEl) {
         if (!imgEl) return;
-        const apply = (url) => {
-          if (url) {
-            if (imgEl.getAttribute('src') !== url) imgEl.src = url;
-            imgEl.style.display = '';
-            const reveal = () => imgEl.classList.add('is-ready');
-            if (imgEl.complete && imgEl.naturalWidth > 0) reveal();
-            else imgEl.addEventListener('load', reveal, { once: true });
-            const fallback = imgEl.nextElementSibling;
-            if (fallback) fallback.classList.add('hidden');
-          } else {
-            imgEl.style.display = 'none';
-            const fallback = imgEl.nextElementSibling;
-            if (fallback) fallback.classList.remove('hidden');
-          }
-        };
-
-        if (window.__HERO_RESOLVED[base]) {
-          apply(window.__HERO_RESOLVED[base]);
-        } else if (cached[base]) {
-          apply(cached[base]);
-          window.__HERO_LISTENERS[base] = window.__HERO_LISTENERS[base] || [];
-          window.__HERO_LISTENERS[base].push((url) => { if (url !== cached[base]) apply(url); });
-        } else if (window.__HERO_FAILED[base]) {
-          apply(null);
+        const base = imgEl.dataset.heroDesktop || imgEl.dataset.heroMobile;
+        const fallbackBase = imgEl.dataset.heroFallback || '';
+        const list = buildCandidates(base).concat(fallbackBase ? buildCandidates(fallbackBase) : []);
+        const current = imgEl.getAttribute('src') || '';
+        let step = Number(imgEl.dataset.fbStep || '0');
+        while (step < list.length && list[step] === current) step++;
+        if (step < list.length) {
+          imgEl.dataset.fbStep = String(step + 1);
+          imgEl.src = list[step];
         } else {
-          window.__HERO_LISTENERS[base] = window.__HERO_LISTENERS[base] || [];
-          window.__HERO_LISTENERS[base].push(apply);
+          imgEl.style.display = 'none';
         }
       };
 
-      resolveBase(PRIMARY_BASE, true);
-      setTimeout(startSecondaryProbes, 350);
+      // Precarga inmediata del slide 1 correspondiente al dispositivo actual
+      const isMobile = Boolean(window.matchMedia && window.matchMedia('(max-width: 767px)').matches);
+      const firstBase = isMobile ? 'img/inicio/banner/movil/img1' : 'Img/Inicio/banner/img2';
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = window.__heroInitialSrc(firstBase);
+      link.setAttribute('fetchpriority', 'high');
+      document.head.appendChild(link);
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -213,12 +177,11 @@
       }
     }
 
-    /* BLOQUE 1: HERO EN ESCRITORIO MÁS ALTO (60vh) CON MENÚ GLASS SUPERPUESTO */
+    /* BLOQUE 1: HERO RESPONSIVO (240px → 1344px+) CON IMÁGENES SEPARADAS ESCRITORIO / MÓVIL */
     .hero-block {
       position: relative;
-      height: 60vh;
-      min-height: 440px;
-      max-height: 640px;
+      width: 100%;
+      height: clamp(390px, 41vw, 560px);
       padding-top: 0;
       background: linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%);
       border-bottom: 1px solid var(--border-wire);
@@ -227,10 +190,14 @@
       flex-direction: column;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 767px) {
       .hero-block {
-        height: auto;
-        min-height: 50vh;
+        width: 100%;
+        aspect-ratio: auto;
+        /* Recorta progresivamente la parte superior vacía de la imagen al crecer el ancho (280px → 767px),
+           manteniendo los peludos anclados abajo sin cortar los lados ni dejar huecos grandes */
+        height: clamp(355px, calc(200px + 67vw), min(136.14vw, 715px));
+        min-height: 0;
         max-height: none;
         padding-top: 0;
       }
@@ -271,8 +238,63 @@
 
     @media (max-width: 767px) {
       .nav-grid {
-        grid-template-columns: 1fr auto;
-        padding: 10px 16px;
+        grid-template-columns: auto 1fr;
+        padding: 9px 14px;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .nav-grid {
+        padding: 7px 10px;
+        gap: 6px;
+      }
+
+      .nav-logo-img {
+        height: 28px !important;
+      }
+
+      .header-icon-btn {
+        width: 32px !important;
+        height: 32px !important;
+      }
+
+      .header-icon-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .pet-badge {
+        min-width: 13px;
+        height: 13px;
+        font-size: 8px;
+        bottom: 1px;
+        right: 0;
+      }
+    }
+
+    @media (max-width: 300px) {
+      .nav-grid {
+        padding: 6px 8px;
+        gap: 4px;
+      }
+
+      .nav-logo-img {
+        height: 22px !important;
+      }
+
+      .nav-actions {
+        gap: 1px !important;
+      }
+
+      .header-icon-btn {
+        width: 26px !important;
+        height: 26px !important;
+      }
+
+      .header-icon-btn svg {
+        width: 15px;
+        height: 15px;
       }
     }
 
@@ -341,15 +363,37 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: center center;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.22s ease;
     }
 
-    .hero-full-bg.is-ready,
-    svg.hero-full-bg {
-      opacity: 1;
+    /* Separación pura por CSS entre imágenes de escritorio (>=768px) y móvil (<768px) sin conflictos de !important */
+    @media (min-width: 768px) {
+      .hero-bg-desktop {
+        display: block;
+        object-position: center center;
+      }
+
+      .hero-bg-mobile {
+        display: none;
+      }
+    }
+
+    @media (min-width: 768px) and (max-width: 1180px) {
+      .hero-bg-desktop {
+        object-position: 72% center;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .hero-bg-desktop {
+        display: none;
+      }
+
+      .hero-bg-mobile {
+        display: block;
+        object-position: center bottom;
+      }
     }
 
     /* Carrusel interior del Banner Hero */
@@ -357,6 +401,7 @@
       position: relative;
       flex: 1;
       width: 100%;
+      height: 100%;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -375,8 +420,8 @@
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      padding-top: clamp(134px, 18.5vh, 168px);
-      padding-bottom: clamp(70px, calc(18.5vh - 64px), 104px);
+      padding-top: 76px;
+      padding-bottom: 48px;
       display: flex;
       align-items: center;
     }
@@ -391,22 +436,90 @@
     .hero-copy-box {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 246px;
+      justify-content: center;
+      max-width: min(52%, 600px);
+      text-align: left;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .hero-desc {
+      margin-top: clamp(10px, 1.1vw, 14px);
+      font-size: clamp(13.5px, 1.4vw, 19.5px);
+      line-height: 1.38;
+    }
+
+    .hero-cta-wrap {
+      margin-top: clamp(16px, 1.8vw, 24px);
+    }
+
+    .hero-cta-btn {
+      font-size: clamp(12px, 1vw, 13.5px);
+      padding: 12px 24px;
     }
 
     @media (max-width: 767px) {
+      .hero-carousel-viewport {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+
       .hero-card-slide {
-        padding-top: 76px;
-        padding-bottom: 58px;
+        align-items: flex-start;
+        padding-top: clamp(50px, calc(38px + 4.8vw), 72px);
+        padding-bottom: clamp(28px, 6vw, 48px);
       }
 
       .hero-card-slide > div {
-        padding: 0 16px;
+        padding: 0 clamp(10px, 4vw, 24px);
       }
 
       .hero-copy-box {
-        min-height: 230px;
+        margin: 0 auto;
+        max-width: min(94%, 560px);
+        text-align: center;
+        align-items: center;
+      }
+
+      .hero-title {
+        font-size: clamp(17px, calc(12px + 2.6vw), 30px);
+        line-height: 1.08;
+      }
+
+      .hero-desc {
+        margin-top: clamp(5px, calc(3px + 1vw), 10px);
+        font-size: clamp(10.5px, calc(8.5px + 1vw), 14.5px);
+        line-height: 1.34;
+      }
+
+      .hero-cta-wrap {
+        margin-top: clamp(9px, calc(6px + 1.3vw), 15px);
+        justify-content: center;
+      }
+
+      .hero-cta-btn {
+        font-size: clamp(10px, calc(8px + 0.8vw), 13.5px);
+        padding: clamp(7px, 1.8vw, 10px) clamp(15px, 4.2vw, 24px);
+      }
+
+      .hero-dots-capsule {
+        bottom: clamp(8px, 2.4vw, 14px);
+        padding: clamp(4px, 1.3vw, 7px) clamp(9px, 3vw, 14px);
+        gap: clamp(5px, 1.8vw, 8px);
+      }
+
+      .hero-dot-btn {
+        width: clamp(5px, 1.6vw, 7px);
+        height: clamp(5px, 1.6vw, 7px);
+      }
+
+      .hero-dot-btn.active {
+        width: clamp(16px, 4.8vw, 22px);
       }
     }
 
@@ -1389,7 +1502,7 @@
         <!-- Izquierda: Logo img/LOGOLUHA.png -->
         <div class="flex items-center">
           <a href="#/" onclick="selectMenuCategory('Inicio'); return false;" class="inline-flex items-center focus:outline-none">
-            <img src="img/LOGOLUHA.png" alt="LUHA Friends" class="h-9 sm:h-10 w-auto object-contain block" />
+            <img src="img/LOGOLUHA.png" alt="LUHA Friends" class="nav-logo-img h-9 sm:h-10 w-auto object-contain block" />
           </a>
         </div>
 
@@ -1420,7 +1533,7 @@
         </nav>
 
         <!-- Derecha: Asistente de tallas (mascotas) · Cuenta · Favoritos · Carrito -->
-        <div class="flex items-center justify-end gap-1.5 sm:gap-2">
+        <div class="nav-actions flex items-center justify-end gap-1 sm:gap-2">
           <button type="button" onclick="openPetsDrawer()" id="pets-nav-btn" aria-label="Mis mascotas y asistente de tallas" title="Mis mascotas y asistente de tallas" class="header-icon-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
@@ -1504,15 +1617,30 @@
       <section id="inicio" class="hero-block" aria-label="Banner principal LUHA Friends">
         <div class="hero-carousel-viewport" id="hero-viewport" onmouseenter="pauseHero()" onmouseleave="resumeHero()">
           <div class="hero-carousel-track" id="hero-track">
-            <!-- Slide 1 pre-renderizado en HTML para carga instantánea sin pantallazo vacío -->
+            <!-- Slide 1 pre-renderizado con imagen directa para escritorio y para móvil -->
             <div class="hero-card-slide relative" data-ssr-slide="0" style="background: linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%);">
-              <img id="hero-img-0"
-                   data-hero-base="Img/Inicio/banner/img2"
+              <img id="hero-img-desktop-0"
+                   src="img/Inicio/banner/img2.jpeg"
+                   data-hero-desktop="Img/Inicio/banner/img2"
+                   data-fb-step="0"
+                   onload="window.__heroImgLoaded && window.__heroImgLoaded(this)"
+                   onerror="window.__heroImgFallback && window.__heroImgFallback(this)"
                    alt="Esta Navidad, ellos también estrenan"
                    fetchpriority="high"
                    decoding="sync"
-                   class="hero-full-bg" />
-              <svg viewBox="0 0 280 250" class="hidden hero-full-bg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
+                   class="hero-full-bg hero-bg-desktop" />
+              <img id="hero-img-mobile-0"
+                   src="img/inicio/banner/movil/img1.jpg"
+                   data-hero-mobile="img/inicio/banner/movil/img1"
+                   data-hero-fallback="Img/Inicio/banner/img2"
+                   data-fb-step="0"
+                   onload="window.__heroImgLoaded && window.__heroImgLoaded(this)"
+                   onerror="window.__heroImgFallback && window.__heroImgFallback(this)"
+                   alt="Esta Navidad, ellos también estrenan"
+                   fetchpriority="high"
+                   decoding="sync"
+                   class="hero-full-bg hero-bg-mobile" />
+              <svg viewBox="0 0 280 250" class="hidden hero-full-bg hero-fallback-svg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
                 <rect width="280" height="250" fill="#9ed1dd"/>
                 <ellipse cx="140" cy="222" rx="92" ry="18" fill="#1e2247" fill-opacity="0.14"/>
                 <path d="M88 86 C64 74, 56 110, 72 134 C80 144, 94 134, 98 116 Z" fill="#fd8040"/>
@@ -1528,18 +1656,18 @@
                 <circle cx="140" cy="178" r="5" fill="#fdcf3e"/>
               </svg>
               <div class="relative z-10 w-full">
-                <div class="hero-copy-box max-w-[660px] text-center md:text-left">
+                <div class="hero-copy-box">
                   <div>
-                    <h1 class="text-[28px] sm:text-[36px] lg:text-[48px] font-black text-white leading-[1.08] tracking-tight">
+                    <h1 class="hero-title font-black text-white">
                       Esta Navidad, ellos<br />también estrenan
                     </h1>
-                    <p class="mt-3 text-[16px] sm:text-[18px] lg:text-[19.5px] text-white/95 w-full leading-[1.38] font-normal">
-                      Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden sm:inline" /> reunión familiar.
+                    <p class="hero-desc text-white/95 w-full font-normal">
+                      Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión familiar.
                     </p>
                   </div>
-                  <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2">
+                  <div class="hero-cta-wrap flex flex-wrap items-center gap-2">
                     <button type="button" onclick="goCollection('Navidad')"
-                            class="px-6 py-3 rounded-full bg-green hover:bg-yellow text-navy font-bold text-xs sm:text-[13px] transition">
+                            class="hero-cta-btn rounded-full bg-green hover:bg-yellow text-navy font-bold transition">
                       Descúbrela
                     </button>
                   </div>
@@ -1547,7 +1675,6 @@
               </div>
             </div>
           </div>
-          <script>if (window.__bindHeroImg) window.__bindHeroImg(document.getElementById('hero-img-0'), 'Img/Inicio/banner/img2');</script>
 
           <div class="hero-dots-capsule" role="tablist" aria-label="Diapositivas del banner">
             <button type="button" onclick="goHeroSlide(0)" class="hero-dot-btn active" aria-label="Slide 1"></button>
@@ -4041,10 +4168,11 @@
         badge: 'Colección Navidad · LUHA Friends',
         title: 'Esta Navidad, ellos<br />también estrenan',
         altTitle: 'Esta Navidad, ellos también estrenan',
-        desc: 'Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden sm:inline" /> reunión familiar.',
+        desc: 'Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión familiar.',
         btnText: 'Descúbrela',
         btnAction: "goCollection('Navidad')",
         imageBase: 'Img/Inicio/banner/img2',
+        mobileImageBase: 'img/inicio/banner/movil/img1',
         slideBg: 'linear-gradient(112deg, #6b081b 0%, #99132b 52%, #7d0c21 100%)',
         garmentColor: '#86bd3e',
         earColor: '#fd8040',
@@ -4056,11 +4184,12 @@
         badge: 'Asistente de tallas · LUHA Friends',
         title: 'La talla perfecta,<br />sin adivinar',
         altTitle: 'La talla perfecta, sin adivinar',
-        desc: 'Guarda las medidas de tu peludo una sola vez y nuestro asistente<br class="hidden sm:inline" /> te dirá exactamente qué talla elegir en cada prenda.',
+        desc: 'Guarda las medidas de tu peludo una sola vez y nuestro asistente<br class="hidden md:inline" /> te dirá exactamente qué talla elegir en cada prenda.',
         btnText: 'Conoce el asistente de tallas',
         btnAction: 'openPetsDrawer()',
         imageBase: 'Img/Inicio/banner/img1',
-        slideBg: 'linear-gradient(145deg, #9ed1dd 0%, #b7e0ea 55%, #9ed1dd 100%)',
+        mobileImageBase: 'img/inicio/banner/movil/img2',
+        slideBg: 'linear-gradient(145deg, #b8d8e6 0%, #c6e1ed 55%, #b2d4e3 100%)',
         garmentColor: '#fd8040',
         earColor: '#1e2247',
         titleClass: 'text-navy',
@@ -4075,6 +4204,7 @@
         btnText: 'Ver galería',
         btnAction: "go('/galeria')",
         imageBase: 'Img/Inicio/banner/img3',
+        mobileImageBase: 'img/inicio/banner/movil/img3',
         slideBg: 'linear-gradient(145deg, #f4f9fa 0%, #d9eef3 55%, #f4f9fa 100%)',
         garmentColor: '#1e2247',
         earColor: '#86bd3e',
@@ -4781,24 +4911,32 @@
     function toggleMobileCols() { $('mobile-cols-list').classList.toggle('hidden'); }
 
     // =========================================================================
-    // BLOQUE 1: HERO CARRUSEL (50vh, 3 CARDS)
+    // BLOQUE 1: HERO CARRUSEL (ESCRITORIO + MÓVIL INDEPENDIENTES)
     // =========================================================================
-    function bindHeroImage(imgEl, base) {
-      if (window.__bindHeroImg) {
-        window.__bindHeroImg(imgEl, base);
-      }
-    }
-
     function buildHeroSlideHTML(s, idx) {
-      const readyUrl = (window.__HERO_RESOLVED && window.__HERO_RESOLVED[s.imageBase]) || '';
+      const desktopSrc = window.__heroInitialSrc ? window.__heroInitialSrc(s.imageBase) : `${s.imageBase}.jpeg`;
+      const mobileBase = s.mobileImageBase || s.imageBase;
+      const mobileSrc = window.__heroInitialSrc ? window.__heroInitialSrc(mobileBase) : `${mobileBase}.jpg`;
       return `
         <div class="hero-card-slide relative" style="background: ${s.slideBg};">
-          <img ${readyUrl ? `src="${esc(readyUrl)}"` : 'style="display:none;"'}
-               data-hero-base="${s.imageBase}"
+          <img src="${esc(desktopSrc)}"
+               data-hero-desktop="${s.imageBase}"
+               data-fb-step="0"
+               onload="window.__heroImgLoaded && window.__heroImgLoaded(this)"
+               onerror="window.__heroImgFallback && window.__heroImgFallback(this)"
                alt="${esc(s.altTitle || s.title)}"
                ${idx === 0 ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'}
-               class="hero-full-bg${readyUrl ? ' is-ready' : ''}" />
-          <svg viewBox="0 0 280 250" class="hidden hero-full-bg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
+               class="hero-full-bg hero-bg-desktop" />
+          <img src="${esc(mobileSrc)}"
+               data-hero-mobile="${mobileBase}"
+               data-hero-fallback="${s.imageBase}"
+               data-fb-step="0"
+               onload="window.__heroImgLoaded && window.__heroImgLoaded(this)"
+               onerror="window.__heroImgFallback && window.__heroImgFallback(this)"
+               alt="${esc(s.altTitle || s.title)}"
+               ${idx === 0 ? 'fetchpriority="high" decoding="sync"' : 'decoding="async"'}
+               class="hero-full-bg hero-bg-mobile" />
+          <svg viewBox="0 0 280 250" class="hidden hero-full-bg hero-fallback-svg" aria-label="Mascota LUHA Friends" preserveAspectRatio="xMidYMid slice">
             <rect width="280" height="250" fill="#9ed1dd"/>
             <ellipse cx="140" cy="222" rx="92" ry="18" fill="#1e2247" fill-opacity="0.14"/>
             <path d="M88 86 C64 74, 56 110, 72 134 C80 144, 94 134, 98 116 Z" fill="${s.earColor}"/>
@@ -4816,18 +4954,18 @@
             <circle cx="140" cy="178" r="5" fill="#fdcf3e"/>
           </svg>
           <div class="relative z-10 w-full">
-            <div class="hero-copy-box max-w-[660px] text-center md:text-left">
+            <div class="hero-copy-box">
               <div>
-                <h1 class="text-[28px] sm:text-[36px] lg:text-[48px] font-black ${s.titleClass} leading-[1.08] tracking-tight">
+                <h1 class="hero-title font-black ${s.titleClass}">
                   ${s.title}
                 </h1>
-                <p class="mt-3 text-[16px] sm:text-[18px] lg:text-[19.5px] ${s.descClass} w-full leading-[1.38] font-normal">
+                <p class="hero-desc ${s.descClass} w-full font-normal">
                   ${s.desc}
                 </p>
               </div>
-              <div class="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-2">
+              <div class="hero-cta-wrap flex flex-wrap items-center gap-2">
                 <button type="button" onclick="${s.btnAction}"
-                        class="px-6 py-3 rounded-full ${s.btnClass} font-bold text-xs sm:text-[13px] transition">
+                        class="hero-cta-btn rounded-full ${s.btnClass} font-bold transition">
                   ${s.btnText}
                 </button>
               </div>
@@ -4849,12 +4987,6 @@
       } else {
         track.innerHTML = HERO_SLIDES.map((s, idx) => buildHeroSlideHTML(s, idx)).join('');
       }
-
-      track.querySelectorAll('img[data-hero-base]').forEach((imgEl) => {
-        if (!imgEl.getAttribute('src') || !imgEl.classList.contains('is-ready')) {
-          bindHeroImage(imgEl, imgEl.dataset.heroBase);
-        }
-      });
 
       requestAnimationFrame(() => {
         track.style.transition = '';
