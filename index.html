@@ -190,13 +190,22 @@
       flex-direction: column;
     }
 
+    /* Prevención tipográfica de líneas viudas y huérfanas */
+    h1, h2, h3, .hero-title {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
     @media (max-width: 767px) {
       .hero-block {
         width: 100%;
         aspect-ratio: auto;
         /* Recorta progresivamente la parte superior vacía de la imagen al crecer el ancho (280px → 767px),
-           manteniendo los peludos anclados abajo sin cortar los lados ni dejar huecos grandes */
-        height: clamp(355px, calc(200px + 67vw), min(136.14vw, 715px));
+           manteniendo margen cómodo debajo del menú y los peludos anclados abajo sin cortar los lados */
+        height: clamp(385px, calc(222px + 66vw), min(136.14vw, 735px));
         min-height: 0;
         max-height: none;
         padding-top: 0;
@@ -451,6 +460,7 @@
       margin-top: clamp(10px, 1.1vw, 14px);
       font-size: clamp(13.5px, 1.4vw, 19.5px);
       line-height: 1.38;
+      text-wrap: balance;
     }
 
     .hero-cta-wrap {
@@ -471,17 +481,17 @@
 
       .hero-card-slide {
         align-items: flex-start;
-        padding-top: clamp(50px, calc(38px + 4.8vw), 72px);
+        padding-top: clamp(68px, calc(56px + 5vw), 92px);
         padding-bottom: clamp(28px, 6vw, 48px);
       }
 
       .hero-card-slide > div {
-        padding: 0 clamp(10px, 4vw, 24px);
+        padding: 0 clamp(12px, 4.2vw, 24px);
       }
 
       .hero-copy-box {
         margin: 0 auto;
-        max-width: min(94%, 560px);
+        max-width: min(94%, 540px);
         text-align: center;
         align-items: center;
       }
@@ -489,12 +499,17 @@
       .hero-title {
         font-size: clamp(17px, calc(12px + 2.6vw), 30px);
         line-height: 1.08;
+        text-wrap: balance;
       }
 
       .hero-desc {
-        margin-top: clamp(5px, calc(3px + 1vw), 10px);
+        margin-top: clamp(6px, calc(4px + 1vw), 11px);
         font-size: clamp(10.5px, calc(8.5px + 1vw), 14.5px);
-        line-height: 1.34;
+        line-height: 1.36;
+        max-width: 42ch;
+        margin-left: auto;
+        margin-right: auto;
+        text-wrap: balance;
       }
 
       .hero-cta-wrap {
@@ -1488,6 +1503,181 @@
       border-color: var(--navy);
       box-shadow: 0 0 0 3px rgba(158, 209, 221, 0.45);
     }
+
+    /* =====================================================================
+       MENÚ INFERIOR FLOTANTE ESTILO PÍLDORA (SOLO MÓVIL < 768px)
+       ===================================================================== */
+    .mobile-bottom-dock {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .desktop-only-action {
+        display: none !important;
+      }
+
+      .mobile-bottom-dock {
+        position: fixed;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 44;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        width: min(calc(100% - 28px), 348px);
+        padding: 6px;
+        border-radius: 999px;
+        background: rgba(24, 28, 56, 0.92);
+        backdrop-filter: blur(20px) saturate(170%);
+        -webkit-backdrop-filter: blur(20px) saturate(170%);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 0 14px 36px rgba(15, 18, 42, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+
+      .mobile-dock-btn {
+        position: relative;
+        flex: 1 1 0;
+        height: 46px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.22s ease, color 0.22s ease, transform 0.16s ease;
+      }
+
+      .mobile-dock-btn:active {
+        transform: scale(0.94);
+      }
+
+      .mobile-dock-btn.active {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+
+      .mobile-dock-badge {
+        position: absolute;
+        top: 6px;
+        right: calc(50% - 19px);
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 900;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 0 2px rgba(24, 28, 56, 0.95);
+      }
+
+      .mobile-dock-badge.on {
+        display: inline-flex;
+      }
+
+      .mobile-dock-avatar {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: var(--sky);
+        color: var(--navy);
+        font-size: 11px;
+        font-weight: 900;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+      }
+
+      footer {
+        padding-bottom: 92px !important;
+      }
+
+      #toast-box {
+        bottom: 84px !important;
+        right: 16px !important;
+        left: 16px !important;
+        justify-content: center;
+      }
+    }
+
+    /* =====================================================================
+       SEGUIMIENTO DETALLADO DE PEDIDOS (TIMELINE)
+       ===================================================================== */
+    .order-timeline {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .order-step-item {
+      position: relative;
+      padding-bottom: 18px;
+    }
+
+    .order-step-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .order-step-line {
+      position: absolute;
+      left: -19px;
+      top: 20px;
+      bottom: -4px;
+      width: 2px;
+      background: rgba(30, 34, 71, 0.14);
+    }
+
+    .order-step-item.done .order-step-line {
+      background: var(--green);
+    }
+
+    .order-step-item:last-child .order-step-line {
+      display: none;
+    }
+
+    .order-step-dot {
+      position: absolute;
+      left: -28px;
+      top: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      z-index: 2;
+    }
+
+    .order-step-item.done .order-step-dot {
+      background: var(--green);
+      color: var(--navy);
+    }
+
+    .order-step-item.current .order-step-dot {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(253, 128, 64, 0.28);
+      animation: order-pulse 1.8s infinite;
+    }
+
+    .order-step-item.pending .order-step-dot {
+      background: var(--card);
+      border: 2px dashed rgba(30, 34, 71, 0.25);
+      color: rgba(30, 34, 71, 0.35);
+    }
+
+    @keyframes order-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(253, 128, 64, 0.32); }
+      50% { box-shadow: 0 0 0 7px rgba(253, 128, 64, 0.12); }
+    }
   </style>
 </head>
 <body>
@@ -1532,9 +1722,9 @@
           <button type="button" onclick="selectMenuCategory('Sacos')" data-menu="Sacos" class="nav-link">Sacos</button>
         </nav>
 
-        <!-- Derecha: Asistente de tallas (mascotas) · Cuenta · Favoritos · Carrito -->
+        <!-- Derecha: Escritorio (Tallas · Galería · Cuenta · Favoritos · Carrito) | Móvil (Carrito · Hamburguesa; los 4 accesos van en la barra inferior flotante) -->
         <div class="nav-actions flex items-center justify-end gap-1 sm:gap-2">
-          <button type="button" onclick="openPetsDrawer()" id="pets-nav-btn" aria-label="Mis mascotas y asistente de tallas" title="Mis mascotas y asistente de tallas" class="header-icon-btn">
+          <button type="button" onclick="openPetsDrawer()" id="pets-nav-btn" aria-label="Mis mascotas y asistente de tallas" title="Mis mascotas y asistente de tallas" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
               <path d="m14.5 12.5 2-2"/>
@@ -1544,7 +1734,7 @@
             <span id="pet-badge" class="pet-badge"></span>
           </button>
 
-          <button type="button" onclick="go('/galeria')" id="gallery-nav-btn" aria-label="Galería LUHA Friends" title="Galería de la comunidad LUHA Friends" class="header-icon-btn">
+          <button type="button" onclick="go('/galeria')" id="gallery-nav-btn" aria-label="Galería LUHA Friends" title="Galería de la comunidad LUHA Friends" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
               <circle cx="9" cy="9" r="2"/>
@@ -1552,7 +1742,7 @@
             </svg>
           </button>
 
-          <button type="button" onclick="openAuthModal()" aria-label="Cuenta" title="Mi cuenta" class="header-icon-btn">
+          <button type="button" onclick="openAuthModal()" id="account-nav-btn" aria-label="Cuenta" title="Mi cuenta" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8" r="4"/>
               <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>
@@ -1560,7 +1750,7 @@
             <span id="auth-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-green ring-2 ring-card"></span>
           </button>
 
-          <button type="button" onclick="openFavoritesDrawer()" id="fav-nav-btn" aria-label="Favoritos" title="Mis favoritos" class="header-icon-btn">
+          <button type="button" onclick="openFavoritesDrawer()" id="fav-nav-btn" aria-label="Favoritos" title="Mis favoritos" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
             </svg>
@@ -1662,7 +1852,7 @@
                       Esta Navidad, ellos<br />también estrenan
                     </h1>
                     <p class="hero-desc text-white/95 w-full font-normal">
-                      Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión familiar.
+                      Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión&nbsp;familiar.
                     </p>
                   </div>
                   <div class="hero-cta-wrap flex flex-wrap items-center gap-2">
@@ -1753,7 +1943,7 @@
               </div>
               <h3 class="text-sm font-extrabold text-navy mb-1.5">Precisión en tallas</h3>
               <p class="text-xs text-navy/70 leading-relaxed">
-                Contamos con un asistente de tallas que basado en las medidas de cada una de tus mascotas te sugerirá la talla que más se adapta a su morfología.
+                Contamos con un asistente de tallas que basado en las medidas de cada una de tus mascotas te sugerirá la talla que más se adapta a su&nbsp;morfología.
               </p>
             </div>
 
@@ -1767,7 +1957,7 @@
               </div>
               <h3 class="text-sm font-extrabold text-navy mb-1.5">Personalización</h3>
               <p class="text-xs text-navy/70 leading-relaxed">
-                ¿Necesitas medidas específicas o un diseño específico? Lo hacemos realidad a la medida de tu mascota, escríbenos y cotizamos tu diseño.
+                ¿Necesitas medidas específicas o un diseño específico? Lo hacemos realidad a la medida de tu mascota, escríbenos y cotizamos tu&nbsp;diseño.
               </p>
             </a>
 
@@ -1781,7 +1971,7 @@
               </div>
               <h3 class="text-sm font-extrabold text-navy mb-1.5">Envíos 100% seguros</h3>
               <p class="text-xs text-navy/70 leading-relaxed">
-                Empaque protegido, seguimiento en tiempo real y garantía de entrega en cada pedido.
+                Empaque protegido, seguimiento en tiempo real y garantía de entrega en cada&nbsp;pedido.
               </p>
             </div>
           </div>
@@ -1977,6 +2167,48 @@
         </div>
       </div>
     </footer>
+
+    <!-- MENÚ INFERIOR FLOTANTE ESTILO PÍLDORA (SOLO MÓVIL < 768px) -->
+    <nav id="mobile-bottom-dock" class="mobile-bottom-dock" aria-label="Menú inferior móvil">
+      <!-- 1. Asistente de tallas -->
+      <button type="button" id="mob-nav-pets" onclick="openPetsDrawer()" aria-label="Asistente de tallas y mis mascotas" title="Asistente de tallas" class="mobile-dock-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+          <path d="m14.5 12.5 2-2"/>
+          <path d="m11.5 9.5 2-2"/>
+          <path d="m8.5 6.5 2-2"/>
+        </svg>
+        <span id="mob-pet-badge" class="mobile-dock-badge bg-green text-navy"></span>
+      </button>
+
+      <!-- 2. Galería -->
+      <button type="button" id="mob-nav-gallery" onclick="go('/galeria')" aria-label="Galería LUHA Friends" title="Galería" class="mobile-dock-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect width="18" height="18" x="3" y="3" rx="3" ry="3"/>
+          <circle cx="9" cy="9" r="2"/>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+        </svg>
+      </button>
+
+      <!-- 3. Favoritos -->
+      <button type="button" id="mob-nav-fav" onclick="openFavoritesDrawer()" aria-label="Mis favoritos" title="Favoritos" class="mobile-dock-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+        </svg>
+        <span id="mob-fav-badge" class="mobile-dock-badge bg-orange text-navy">0</span>
+      </button>
+
+      <!-- 4. Cuenta -->
+      <button type="button" id="mob-nav-account" onclick="openAuthModal()" aria-label="Mi cuenta" title="Cuenta" class="mobile-dock-btn">
+        <span id="mob-account-icon-wrap" class="inline-flex items-center justify-center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/>
+          </svg>
+        </span>
+        <span id="mob-auth-dot" class="hidden absolute top-2 right-[calc(50%-16px)] w-2.5 h-2.5 rounded-full bg-green ring-2 ring-[#181c38]"></span>
+      </button>
+    </nav>
 
   </div>
 
@@ -2593,8 +2825,25 @@
                   class="w-8 h-8 rounded-full bg-paper hover:bg-orange text-navy font-bold flex items-center justify-center shrink-0 transition">✕</button>
         </div>
 
-        <!-- VISTA PRINCIPAL: 4 OPCIONES A LA DERECHA -->
+        <!-- VISTA PRINCIPAL: 5 OPCIONES EN MI CUENTA -->
         <div id="acc-view-menu" class="mt-4 space-y-2">
+          <button type="button" onclick="setAccountDrawerView('orders')"
+                  class="w-full p-3.5 rounded-2xl border border-navy/12 bg-paper/70 hover:bg-sky/25 flex items-center justify-between gap-3 text-left transition">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-card border border-navy/10 text-navy flex items-center justify-center shrink-0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="flex items-center gap-1.5">
+                  <span class="block text-xs font-extrabold text-navy">Mis pedidos</span>
+                  <span id="acc-orders-live-pill" class="hidden px-2 py-0.5 rounded-full bg-green text-navy text-[9.5px] font-black">En camino</span>
+                </span>
+                <span id="acc-menu-orders-count" class="block text-[11px] text-navy/60">Seguimiento detallado de tus envíos</span>
+              </span>
+            </span>
+            <span class="text-navy/45 font-bold text-sm">›</span>
+          </button>
+
           <button type="button" onclick="setAccountDrawerView('profile')"
                   class="w-full p-3.5 rounded-2xl border border-navy/12 bg-paper/70 hover:bg-sky/25 flex items-center justify-between gap-3 text-left transition">
             <span class="flex items-center gap-3 min-w-0">
@@ -2714,6 +2963,31 @@
             </button>
           </div>
           <div id="drawer-payments-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- SUBVISTA 4: MIS PEDIDOS (LISTADO + FILTROS) -->
+        <div id="acc-view-orders" class="hidden mt-4 space-y-3.5">
+          <button type="button" onclick="setAccountDrawerView('menu')" class="inline-flex items-center gap-1.5 text-xs font-bold text-navy/70 hover:text-orange transition">
+            ← Volver a mi cuenta
+          </button>
+          <div>
+            <h4 class="text-base font-black text-navy">Mis pedidos</h4>
+            <p class="text-[11px] text-navy/65 mt-0.5">Consulta el estado en tiempo real y el historial detallado de tus envíos.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-paper p-1 rounded-full">
+            <button type="button" id="ord-filter-all" onclick="setOrdersFilter('all')" class="py-1.5 rounded-full text-[11px] font-bold bg-navy text-card transition">Todos</button>
+            <button type="button" id="ord-filter-active" onclick="setOrdersFilter('active')" class="py-1.5 rounded-full text-[11px] font-bold text-navy transition">En curso</button>
+            <button type="button" id="ord-filter-delivered" onclick="setOrdersFilter('delivered')" class="py-1.5 rounded-full text-[11px] font-bold text-navy transition">Entregados</button>
+          </div>
+          <div id="drawer-orders-list" class="space-y-3"></div>
+        </div>
+
+        <!-- SUBVISTA 5: DETALLE Y SEGUIMIENTO PASO A PASO DEL PEDIDO -->
+        <div id="acc-view-order-detail" class="hidden mt-4 space-y-4">
+          <button type="button" onclick="setAccountDrawerView('orders')" class="inline-flex items-center gap-1.5 text-xs font-bold text-navy/70 hover:text-orange transition">
+            ← Volver a mis pedidos
+          </button>
+          <div id="drawer-order-detail-content" class="space-y-4"></div>
         </div>
       </div>
 
@@ -3400,9 +3674,14 @@
           <p id="chk-success-sub" class="text-sm font-bold text-navy/80 mt-1"></p>
         </div>
         <div id="chk-success-details" class="p-4 rounded-2xl bg-paper border border-navy/12 text-xs text-navy/80 space-y-1.5 text-left"></div>
-        <button type="button" onclick="finishCheckoutAndClose()" class="px-7 py-3 rounded-full bg-navy hover:bg-orange text-card hover:text-navy font-bold text-xs sm:text-sm transition">
-          Seguir comprando en LUHA Friends
-        </button>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+          <button type="button" onclick="openLatestOrderTracking()" class="w-full sm:w-auto px-6 py-3 rounded-full bg-green hover:bg-yellow text-navy font-extrabold text-xs sm:text-sm transition">
+            Ver seguimiento en Mis pedidos
+          </button>
+          <button type="button" onclick="finishCheckoutAndClose()" class="w-full sm:w-auto px-6 py-3 rounded-full bg-navy hover:bg-orange text-card hover:text-navy font-bold text-xs sm:text-sm transition">
+            Seguir comprando
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -4168,7 +4447,7 @@
         badge: 'Colección Navidad · LUHA Friends',
         title: 'Esta Navidad, ellos<br />también estrenan',
         altTitle: 'Esta Navidad, ellos también estrenan',
-        desc: 'Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión familiar.',
+        desc: 'Llegaron los diseños de la época favorita del año para que los consentidos de casa sean los protagonistas de cada foto y<br class="hidden md:inline" /> reunión&nbsp;familiar.',
         btnText: 'Descúbrela',
         btnAction: "goCollection('Navidad')",
         imageBase: 'Img/Inicio/banner/img2',
@@ -4184,7 +4463,7 @@
         badge: 'Asistente de tallas · LUHA Friends',
         title: 'La talla perfecta,<br />sin adivinar',
         altTitle: 'La talla perfecta, sin adivinar',
-        desc: 'Guarda las medidas de tu peludo una sola vez y nuestro asistente<br class="hidden md:inline" /> te dirá exactamente qué talla elegir en cada prenda.',
+        desc: 'Guarda las medidas de tu peludo una sola vez y nuestro asistente<br class="hidden md:inline" /> te dirá exactamente qué talla elegir en cada&nbsp;prenda.',
         btnText: 'Conoce el asistente de tallas',
         btnAction: 'openPetsDrawer()',
         imageBase: 'Img/Inicio/banner/img1',
@@ -4200,7 +4479,7 @@
         badge: 'Comunidad · LUHA Friends',
         title: 'Los mejores modelos<br />tienen cuatro patas',
         altTitle: 'Los mejores modelos tienen cuatro patas',
-        desc: 'Descubre cómo lucen nuestros LUHA Friends usando sus accesorios favoritos. Porque en LUHA, ellos son los protagonistas.',
+        desc: 'Descubre cómo lucen nuestros LUHA Friends usando sus accesorios favoritos. Porque en LUHA, ellos son los&nbsp;protagonistas.',
         btnText: 'Ver galería',
         btnAction: "go('/galeria')",
         imageBase: 'Img/Inicio/banner/img3',
@@ -4644,6 +4923,9 @@
       addressEditorFromCheckout: false,
       paymentMethods: [],
       defaultPaymentId: null,
+      orders: [],
+      ordersFilter: 'all',
+      activeOrderId: null,
       inCheckout: false,
       filters: null,
       pdp: null,
@@ -4666,6 +4948,7 @@
           activeAddressId: app.activeAddressId,
           paymentMethods: app.paymentMethods,
           defaultPaymentId: app.defaultPaymentId,
+          orders: app.orders,
           favoriteIds: PRODUCTS.filter((p) => p.liked).map((p) => p.id)
         }));
       } catch (e) {}
@@ -4711,7 +4994,187 @@
       } else if (!app.defaultPaymentId) {
         app.defaultPaymentId = app.paymentMethods[0].id;
       }
+      if (saved && Array.isArray(saved.orders) && saved.orders.length > 0) {
+        app.orders = saved.orders;
+      } else {
+        app.orders = buildDemoOrders();
+      }
     })();
+
+    function buildDemoOrders() {
+      return [
+        {
+          id: 'LH-849215',
+          createdAt: '12 dic 2026 · 10:14 a. m.',
+          statusKey: 'out_for_delivery',
+          statusLabel: 'En reparto · Hoy llega',
+          estimatedDelivery: 'Hoy, 15 dic · Entre 2:00 p. m. y 6:00 p. m.',
+          currentStep: 6,
+          totalSteps: 7,
+          carrier: 'Coordinadora',
+          trackingNumber: '78451209348',
+          lastLocation: 'Ruta de entrega · Chapinero, Bogotá D.C.',
+          deliveryNote: 'El mensajero está en tu zona. Ten tu celular disponible por si necesita confirmar portería.',
+          address: {
+            label: 'Casa',
+            recipient: 'Angie Fonseca',
+            phone: '300 482 1900',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá D.C.',
+            address: 'Calle 85 # 12-34 Apto 501',
+            notes: 'Dejar en portería'
+          },
+          paymentSummary: 'Tarjeta Crédito (1 cuota) · VISA terminada en •••• 4289',
+          couponCode: 'NAVIDAD15',
+          discountPct: 15,
+          subtotal: 123000,
+          discount: 18450,
+          total: 104550,
+          isGift: false,
+          giftNote: '',
+          items: [
+            { id: 'pop-1', name: 'Pañoleta Santa', category: 'Pañoletas', size: 'L', petName: 'Simba', qty: 1, price: 41000, photo: 'img/inicio/productospopulares/01.jpeg' },
+            { id: 'pop-6', name: 'Saco Elfo', category: 'Sacos', size: 'S', petName: 'Nala', qty: 1, price: 82000, photo: 'img/inicio/productospopulares/06.jpeg' }
+          ],
+          timeline: [
+            {
+              title: 'Pedido recibido y confirmado',
+              state: 'done',
+              time: '12 dic 2026 · 10:14 a. m.',
+              location: 'Tienda online LUHA Friends',
+              detail: 'Registramos tu orden #LH-849215 y reservamos el inventario de tus 2 prendas (Pañoleta Santa talla L y Saco Elfo talla S).'
+            },
+            {
+              title: 'Pago aprobado y verificado',
+              state: 'done',
+              time: '12 dic 2026 · 10:15 a. m.',
+              location: 'Pasarela de pagos cifrada',
+              detail: 'Transacción aprobada con tarjeta VISA terminada en 4289 por $104.550 COP (cupón NAVIDAD15 aplicado).'
+            },
+            {
+              title: 'Alistamiento, control de calidad y empaque',
+              state: 'done',
+              time: '13 dic 2026 · 9:40 a. m.',
+              location: 'Taller LUHA Friends · Bogotá',
+              detail: 'Verificamos costuras, broches, estampado y tallaje sugerido para Simba y Nala. Empacado en bolsa ecológica protegida.'
+            },
+            {
+              title: 'Despachado y recogido por transportadora',
+              state: 'done',
+              time: '13 dic 2026 · 4:25 p. m.',
+              location: 'Centro de despacho · Bogotá',
+              detail: 'Guía #78451209348 generada y paquete escaneado en recolección por Coordinadora.'
+            },
+            {
+              title: 'En tránsito y clasificación local',
+              state: 'done',
+              time: '14 dic 2026 · 6:50 p. m.',
+              location: 'Hub Norte · Bogotá D.C.',
+              detail: 'Tu paquete arribó al centro de distribución local y fue asignado a la ruta de reparto de Chapinero.'
+            },
+            {
+              title: 'En reparto — ¡Hoy llega tu pedido!',
+              state: 'current',
+              time: '15 dic 2026 · 8:12 a. m.',
+              location: 'Vehículo de reparto · Zona Norte',
+              detail: 'El mensajero salió con tu paquete. Franja horaria estimada de entrega: 2:00 p. m. a 6:00 p. m.'
+            },
+            {
+              title: 'Entregado en tu dirección',
+              state: 'pending',
+              time: 'Pendiente de entrega',
+              location: 'Calle 85 # 12-34 Apto 501 · Bogotá',
+              detail: 'Al completar la entrega verás aquí la hora exacta, el nombre de quien recibió y la garantía de cambio por 15 días.'
+            }
+          ]
+        },
+        {
+          id: 'LH-731048',
+          createdAt: '25 nov 2026 · 4:32 p. m.',
+          statusKey: 'delivered',
+          statusLabel: 'Entregado',
+          estimatedDelivery: 'Entregado el 28 nov 2026 · 3:18 p. m.',
+          currentStep: 7,
+          totalSteps: 7,
+          carrier: 'Servientrega',
+          trackingNumber: '91204488210',
+          lastLocation: 'Entregado en portería · Bogotá D.C.',
+          deliveryNote: 'Recibido por Carlos M. (Portería Torre 1) con firma digital y empaque en perfecto estado.',
+          address: {
+            label: 'Casa',
+            recipient: 'Angie Fonseca',
+            phone: '300 482 1900',
+            department: 'Bogotá D.C.',
+            city: 'Bogotá D.C.',
+            address: 'Calle 85 # 12-34 Apto 501',
+            notes: 'Dejar en portería'
+          },
+          paymentSummary: 'PSE · Bancolombia (Natural) · angiefonseca.dno@gmail.com',
+          couponCode: 'LUHA10',
+          discountPct: 10,
+          subtotal: 83000,
+          discount: 8300,
+          total: 74700,
+          isGift: false,
+          giftNote: '',
+          items: [
+            { id: 'com-pan-pizza', name: 'Pañoleta Pizza', category: 'Pañoletas', size: 'L', petName: 'Simba', qty: 1, price: 38000, photo: 'img/Productos/Colecciones/Comida/Pañoletas/pizza.jpeg' },
+            { id: 'pop-8', name: 'Collar Paseo Rosa', category: 'Collares', size: 'XS', petName: 'Nala', qty: 1, price: 45000, photo: 'img/inicio/productospopulares/08.jpeg' }
+          ],
+          timeline: [
+            {
+              title: 'Pedido recibido y confirmado',
+              state: 'done',
+              time: '25 nov 2026 · 4:32 p. m.',
+              location: 'Tienda online LUHA Friends',
+              detail: 'Orden #LH-731048 confirmada con 2 accesorios seleccionados.'
+            },
+            {
+              title: 'Pago aprobado y verificado',
+              state: 'done',
+              time: '25 nov 2026 · 4:34 p. m.',
+              location: 'PSE · Bancolombia',
+              detail: 'Débito bancario confirmado por $74.700 COP (cupón LUHA10 aplicado).'
+            },
+            {
+              title: 'Alistamiento, control de calidad y empaque',
+              state: 'done',
+              time: '26 nov 2026 · 11:05 a. m.',
+              location: 'Taller LUHA Friends · Bogotá',
+              detail: 'Control de calidad completado, revisión de hebilla metálica y empaque sellado.'
+            },
+            {
+              title: 'Despachado y recogido por transportadora',
+              state: 'done',
+              time: '26 nov 2026 · 5:10 p. m.',
+              location: 'Centro de despacho · Bogotá',
+              detail: 'Paquete entregado a Servientrega bajo la guía #91204488210.'
+            },
+            {
+              title: 'En tránsito y clasificación local',
+              state: 'done',
+              time: '27 nov 2026 · 7:45 p. m.',
+              location: 'Centro logístico Bogotá Norte',
+              detail: 'Escaneado en bodega de distribución y programado para entrega al día siguiente.'
+            },
+            {
+              title: 'En reparto hacia tu dirección',
+              state: 'done',
+              time: '28 nov 2026 · 8:20 a. m.',
+              location: 'Ruta Chapinero · Bogotá D.C.',
+              detail: 'Paquete cargado en vehículo de última milla.'
+            },
+            {
+              title: 'Entregado con confirmación',
+              state: 'done',
+              time: '28 nov 2026 · 3:18 p. m.',
+              location: 'Calle 85 # 12-34 Apto 501 · Bogotá',
+              detail: 'Recibido en portería por Carlos M. con firma digital. ¡Esperamos que Simba y Nala lo disfruten!'
+            }
+          ]
+        }
+      ];
+    }
 
     const getAddress = (id) => app.addresses.find((a) => a.id === id) || null;
     const getPet = (id) => app.pets.find((p) => p.id === id) || null;
@@ -4821,6 +5284,7 @@
       ['home', 'catalog', 'pdp', 'gallery'].forEach((n) => $('view-' + n).classList.toggle('hidden', n !== v));
       const galBtn = $('gallery-nav-btn');
       if (galBtn) galBtn.classList.toggle('bg-navy/10', v === 'gallery');
+      syncMobileDockUI();
       updateHeaderState();
       closeDropdown();
       if (v === 'home') {
@@ -5238,6 +5702,11 @@
       if (badge) {
         badge.textContent = favs.length;
         badge.classList.toggle('hidden', favs.length === 0);
+      }
+      const mBadge = $('mob-fav-badge');
+      if (mBadge) {
+        mBadge.textContent = favs.length;
+        mBadge.classList.toggle('on', favs.length > 0);
       }
 
       const sub = $('fav-drawer-sub');
@@ -5756,11 +6225,17 @@
     // =========================================================================
     function syncPetBadge() {
       const b = $('pet-badge');
+      const mb = $('mob-pet-badge');
       const active = getActivePets();
-      if (active.length === 1) { b.textContent = active[0].name[0].toUpperCase(); b.classList.add('on'); }
-      else if (active.length > 1) { b.textContent = active.length; b.classList.add('on'); }
-      else if (app.pets.length) { b.textContent = app.pets.length; b.classList.add('on'); }
-      else b.classList.remove('on');
+      let txt = '';
+      if (active.length === 1) txt = active[0].name[0].toUpperCase();
+      else if (active.length > 1) txt = String(active.length);
+      else if (app.pets.length) txt = String(app.pets.length);
+      [b, mb].forEach((el) => {
+        if (!el) return;
+        if (txt) { el.textContent = txt; el.classList.add('on'); }
+        else el.classList.remove('on');
+      });
     }
 
     function openPetsDrawer(openForm) {
@@ -6804,6 +7279,99 @@
         }
       }
 
+      const { subtotal, discount } = getCheckoutTotals();
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+      const formattedTime = now.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+      const nowStamp = `${formattedDate} · ${formattedTime}`;
+      const trackCode = String(Math.floor(70000000000 + Math.random() * 29000000000));
+      const newOrder = {
+        id: orderNum,
+        createdAt: nowStamp,
+        statusKey: 'preparing',
+        statusLabel: 'En preparación',
+        estimatedDelivery: 'Entrega estimada en 2 a 3 días hábiles',
+        currentStep: 3,
+        totalSteps: 7,
+        carrier: 'Coordinadora',
+        trackingNumber: trackCode,
+        lastLocation: 'Taller LUHA Friends · Bogotá D.C.',
+        deliveryNote: 'Estamos alistando y revisando cada detalle de tus prendas antes del despacho.',
+        address: { ...addr },
+        paymentSummary: checkoutState.paymentSummary,
+        couponCode: checkoutState.couponCode,
+        discountPct: checkoutState.discountPct,
+        subtotal,
+        discount,
+        total,
+        isGift: checkoutState.isGift,
+        giftNote,
+        items: app.cart.map((it) => ({
+          id: it.id,
+          name: it.name,
+          category: it.category,
+          size: it.size,
+          petName: it.petName || '',
+          qty: it.qty,
+          price: it.price,
+          photo: it.photo || ''
+        })),
+        timeline: [
+          {
+            title: 'Pedido recibido y confirmado',
+            state: 'done',
+            time: nowStamp,
+            location: 'Tienda online LUHA Friends',
+            detail: `Registramos tu orden #${orderNum} con ${app.cart.reduce((a, i) => a + i.qty, 0)} prenda(s) reservadas.`
+          },
+          {
+            title: 'Pago aprobado y verificado',
+            state: 'done',
+            time: nowStamp,
+            location: 'Pasarela de pagos cifrada',
+            detail: `Pago aprobado por ${money(total)} mediante ${checkoutState.paymentSummary}.`
+          },
+          {
+            title: 'Alistamiento, control de calidad y empaque',
+            state: 'current',
+            time: 'En proceso ahora',
+            location: 'Taller LUHA Friends · Bogotá',
+            detail: 'Nuestro equipo está verificando costuras, tallas y preparando el empaque seguro' + (checkoutState.isGift ? ' en presentación de regalo sin precios.' : '.')
+          },
+          {
+            title: 'Despachado y recogido por transportadora',
+            state: 'pending',
+            time: 'Próximo paso',
+            location: 'Centro de despacho · Bogotá',
+            detail: `Se activará la guía #${trackCode} con Coordinadora en cuanto el paquete sea recolectado.`
+          },
+          {
+            title: 'En tránsito y clasificación local',
+            state: 'pending',
+            time: 'Pendiente',
+            location: `${addr.city}, ${addr.department}`,
+            detail: 'Seguimiento paso a paso por centro de distribución hacia tu ciudad.'
+          },
+          {
+            title: 'En reparto hacia tu dirección',
+            state: 'pending',
+            time: 'Pendiente',
+            location: `${addr.city}`,
+            detail: 'Te notificaremos la franja horaria exacta cuando el mensajero salga a ruta.'
+          },
+          {
+            title: 'Entregado en tu dirección',
+            state: 'pending',
+            time: 'Pendiente',
+            location: `${addr.address}`,
+            detail: 'Confirmación final de entrega con respaldo de cambios sin costo durante 15 días.'
+          }
+        ]
+      };
+
+      app.orders.unshift(newOrder);
+      app.activeOrderId = newOrder.id;
+
       app.cart = [];
       app.inCheckout = false;
       checkoutState.couponCode = '';
@@ -6932,14 +7500,47 @@
       document.body.classList.toggle('modal-open', anyOpen);
     }
 
+    function syncMobileDockUI() {
+      const petsBtn = $('mob-nav-pets');
+      const galBtn = $('mob-nav-gallery');
+      const favBtn = $('mob-nav-fav');
+      const accBtn = $('mob-nav-account');
+      if (!petsBtn || !galBtn || !favBtn || !accBtn) return;
+
+      const petsOpen = $('pets-drawer') && !$('pets-drawer').classList.contains('hidden');
+      const favOpen = $('favorites-drawer') && !$('favorites-drawer').classList.contains('hidden');
+      const accOpen = ($('account-drawer') && !$('account-drawer').classList.contains('hidden')) ||
+                      ($('modal-auth') && !$('modal-auth').classList.contains('hidden'));
+      const galActive = !petsOpen && !favOpen && !accOpen && app.view === 'gallery';
+
+      petsBtn.classList.toggle('active', petsOpen);
+      favBtn.classList.toggle('active', favOpen);
+      accBtn.classList.toggle('active', accOpen);
+      galBtn.classList.toggle('active', galActive);
+
+      const mobDot = $('mob-auth-dot');
+      const iconWrap = $('mob-account-icon-wrap');
+      if (mobDot) mobDot.classList.toggle('hidden', !app.user);
+      if (iconWrap) {
+        if (isLoggedInUser()) {
+          const initial = (app.user.name || 'U')[0].toUpperCase();
+          iconWrap.innerHTML = `<span class="mobile-dock-avatar">${esc(initial)}</span>`;
+        } else {
+          iconWrap.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"/></svg>`;
+        }
+      }
+    }
+
     function openModal(id) {
       $(id).classList.remove('hidden');
       syncBodyScrollLock();
+      syncMobileDockUI();
     }
 
     function closeModal(id) {
       $(id).classList.add('hidden');
       syncBodyScrollLock();
+      syncMobileDockUI();
     }
 
     function openSizeAssistant() { openModal('modal-size'); }
@@ -6964,6 +7565,7 @@
     function logoutUser() {
       app.user = null;
       $('auth-dot').classList.add('hidden');
+      syncMobileDockUI();
       closeModal('account-drawer');
       closeModal('modal-auth');
       syncAuthHeaderBanner();
@@ -6992,12 +7594,13 @@
       $('acc-drawer-contact').textContent = u.email || u.contact || (u.provider ? `Conectado con ${u.provider}` : 'Sesión activa');
       renderAccountAddresses();
       renderAccountPayments();
+      renderAccountOrders();
       setAccountDrawerView(view);
       openModal('account-drawer');
     }
 
     function setAccountDrawerView(view) {
-      ['menu', 'profile', 'addresses', 'payments'].forEach((v) => {
+      ['menu', 'profile', 'addresses', 'payments', 'orders', 'order-detail'].forEach((v) => {
         const el = $('acc-view-' + v);
         if (el) el.classList.toggle('hidden', v !== view);
       });
@@ -7009,7 +7612,304 @@
         renderAccountAddresses();
       } else if (view === 'payments') {
         renderAccountPayments();
+      } else if (view === 'orders') {
+        renderAccountOrders();
+      } else if (view === 'order-detail') {
+        renderOrderDetail(app.activeOrderId);
       }
+    }
+
+    // ----- MIS PEDIDOS Y SEGUIMIENTO DETALLADO -----
+    function getOrderStatusBadgeClass(statusKey) {
+      if (statusKey === 'delivered') return 'bg-green/30 text-navy border border-green/60';
+      if (statusKey === 'out_for_delivery') return 'bg-orange/25 text-navy border border-orange/60';
+      return 'bg-yellow/45 text-navy border border-yellow/70';
+    }
+
+    function setOrdersFilter(filterKey) {
+      app.ordersFilter = filterKey;
+      ['all', 'active', 'delivered'].forEach((k) => {
+        const btn = $('ord-filter-' + k);
+        if (!btn) return;
+        const active = k === filterKey;
+        btn.classList.toggle('bg-navy', active);
+        btn.classList.toggle('text-card', active);
+        btn.classList.toggle('text-navy', !active);
+      });
+      renderAccountOrders();
+    }
+
+    function renderAccountOrders() {
+      const countEl = $('acc-menu-orders-count');
+      const livePill = $('acc-orders-live-pill');
+      const activeCount = app.orders.filter((o) => o.statusKey !== 'delivered').length;
+
+      if (countEl) {
+        if (!app.orders.length) {
+          countEl.textContent = 'Aún no tienes pedidos registrados';
+        } else {
+          const baseTxt = `${app.orders.length} ${app.orders.length === 1 ? 'pedido' : 'pedidos'}`;
+          countEl.textContent = activeCount > 0 ? `${baseTxt} · ${activeCount} en curso` : `${baseTxt} · Todos entregados`;
+        }
+      }
+      if (livePill) {
+        livePill.classList.toggle('hidden', activeCount === 0);
+      }
+
+      const box = $('drawer-orders-list');
+      if (!box) return;
+
+      const filtered = app.orders.filter((o) => {
+        if (app.ordersFilter === 'active') return o.statusKey !== 'delivered';
+        if (app.ordersFilter === 'delivered') return o.statusKey === 'delivered';
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `
+          <div class="rounded-2xl bg-paper p-6 text-center space-y-2">
+            <p class="text-xs font-extrabold text-navy">No hay pedidos en esta categoría</p>
+            <p class="text-[11px] text-navy/65">Cuando realices una compra podrás seguir cada etapa aquí en tiempo real.</p>
+            <button type="button" onclick="closeModal('account-drawer'); go('/catalogo');" class="px-4 py-2 rounded-full bg-navy hover:bg-orange text-card hover:text-navy font-bold text-xs transition">
+              Explorar catálogo
+            </button>
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map((o) => {
+        const pct = Math.round((o.currentStep / o.totalSteps) * 100);
+        const barColor = o.statusKey === 'delivered' ? 'bg-green' : 'bg-orange';
+        const thumbs = o.items.slice(0, 3).map((it) => {
+          const prod = findProductById(it.id);
+          const photo = it.photo || (prod && prod.photo) || '';
+          return photo
+            ? `<img src="${esc(photo)}" alt="${esc(it.name)}" class="w-10 h-10 rounded-xl object-cover border border-navy/15 bg-paper shrink-0" />`
+            : `<span class="w-10 h-10 rounded-xl border border-navy/15 bg-paper flex items-center justify-center text-xs font-black text-navy shrink-0">🐾</span>`;
+        }).join('');
+        const extra = o.items.length > 3 ? `<span class="w-10 h-10 rounded-xl bg-paper border border-navy/15 flex items-center justify-center text-[10px] font-black text-navy">+${o.items.length - 3}</span>` : '';
+        const itemSummary = o.items.map((it) => `${it.name} (${it.size})`).join(' · ');
+
+        return `
+          <article onclick="openOrderDetail('${esc(o.id)}')" class="cursor-pointer rounded-2xl border-[1.5px] border-navy/15 bg-card hover:border-navy p-4 space-y-3 transition shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-black text-navy">Pedido #${esc(o.id)}</p>
+                <p class="text-[10.5px] text-navy/60 mt-0.5">${esc(o.createdAt)}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${getOrderStatusBadgeClass(o.statusKey)}">
+                ${esc(o.statusLabel)}
+              </span>
+            </div>
+
+            <!-- Barra de progreso -->
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10.5px] font-bold">
+                <span class="text-navy/75 truncate">${esc(o.estimatedDelivery)}</span>
+                <span class="text-navy shrink-0 ml-2">${o.currentStep}/${o.totalSteps}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-paper overflow-hidden">
+                <div class="h-full rounded-full ${barColor} transition-all" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Miniaturas de productos -->
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-1.5 shrink-0">${thumbs}${extra}</div>
+              <p class="text-[11px] font-semibold text-navy/80 line-clamp-2 min-w-0 flex-1">${esc(itemSummary)}</p>
+            </div>
+
+            <div class="pt-2.5 border-t border-navy/10 flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-navy">${money(o.total)}</span>
+              <span class="text-[11px] font-extrabold text-orange">Ver seguimiento detallado ›</span>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openOrderDetail(orderId) {
+      app.activeOrderId = orderId;
+      setAccountDrawerView('order-detail');
+    }
+
+    function renderOrderDetail(orderId) {
+      const box = $('drawer-order-detail-content');
+      if (!box) return;
+      const o = app.orders.find((x) => x.id === orderId) || app.orders[0];
+      if (!o) {
+        box.innerHTML = `<p class="text-xs text-navy/65">No encontramos información de este pedido.</p>`;
+        return;
+      }
+
+      const pct = Math.round((o.currentStep / o.totalSteps) * 100);
+      const barColor = o.statusKey === 'delivered' ? 'bg-green' : 'bg-orange';
+      const activeMilestone = o.timeline.find((t) => t.state === 'current') || o.timeline[o.timeline.length - 1];
+
+      box.innerHTML = `
+        <!-- Encabezado y progreso general -->
+        <div class="rounded-2xl bg-paper border border-navy/12 p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div>
+              <span class="text-[10.5px] font-bold text-navy/60">Orden confirmada el ${esc(o.createdAt)}</span>
+              <h4 class="text-lg font-black text-navy mt-0.5">Pedido #${esc(o.id)}</h4>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[10.5px] font-extrabold ${getOrderStatusBadgeClass(o.statusKey)}">
+              ${esc(o.statusLabel)}
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-navy">
+              <span>Etapa ${o.currentStep} de ${o.totalSteps} (${pct}%)</span>
+              <span class="${o.statusKey === 'delivered' ? 'text-green' : 'text-orange'}">${esc(o.estimatedDelivery)}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-card border border-navy/10 overflow-hidden">
+              <div class="h-full rounded-full ${barColor}" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-card border border-navy/10 p-3 text-[11.5px] text-navy/85 leading-relaxed">
+            <strong class="text-navy block mb-0.5">Estado actual: ${esc(activeMilestone.title)}</strong>
+            ${esc(o.deliveryNote || activeMilestone.detail)}
+          </div>
+        </div>
+
+        <!-- Información logística y guía -->
+        <div class="rounded-2xl border border-navy/12 bg-card p-4 space-y-2.5 text-xs">
+          <h5 class="text-[11px] font-extrabold uppercase tracking-wide text-navy/60">Datos de envío y rastreo</h5>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-xl bg-paper">
+              <span class="block text-[10px] font-bold text-navy/55">Transportadora</span>
+              <span class="block text-xs font-extrabold text-navy mt-0.5">${esc(o.carrier)}</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-paper flex items-center justify-between gap-1.5">
+              <div class="min-w-0">
+                <span class="block text-[10px] font-bold text-navy/55">N.º de guía</span>
+                <span class="block text-xs font-mono font-extrabold text-navy truncate mt-0.5">${esc(o.trackingNumber)}</span>
+              </div>
+              <button type="button" onclick="copyOrderTracking('${esc(o.trackingNumber)}')" title="Copiar guía"
+                      class="px-2 py-1 rounded-lg bg-card border border-navy/15 hover:bg-navy text-navy hover:text-card text-[10px] font-bold shrink-0 transition">
+                Copiar
+              </button>
+            </div>
+          </div>
+          <div class="text-[11.5px] text-navy/80 space-y-1 pt-1">
+            <p><strong class="text-navy">Última ubicación:</strong> ${esc(o.lastLocation)}</p>
+            <p><strong class="text-navy">Destinatario:</strong> ${esc(o.address.recipient)} · Tel. ${esc(o.address.phone)}</p>
+            <p><strong class="text-navy">Dirección:</strong> ${esc(o.address.address)}${o.address.notes ? ` (${esc(o.address.notes)})` : ''} · ${esc(o.address.city)}, ${esc(o.address.department)}</p>
+          </div>
+        </div>
+
+        <!-- Línea de tiempo súper detallada -->
+        <div class="rounded-2xl border border-navy/12 bg-card p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="text-[11px] font-extrabold uppercase tracking-wide text-navy/60">Seguimiento paso a paso</h5>
+            <span class="text-[10.5px] font-bold text-navy/55">${o.totalSteps} hitos logísticos</span>
+          </div>
+
+          <div class="order-timeline">
+            ${o.timeline.map((step, idx) => `
+              <div class="order-step-item ${step.state}">
+                <span class="order-step-line" aria-hidden="true"></span>
+                <span class="order-step-dot" aria-hidden="true">${step.state === 'done' ? '✓' : step.state === 'current' ? '●' : (idx + 1)}</span>
+                <div class="${step.state === 'current' ? 'rounded-xl bg-orange/10 border border-orange/35 p-2.5 -mt-1' : ''}">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <p class="text-xs font-extrabold ${step.state === 'pending' ? 'text-navy/45' : 'text-navy'}">${esc(step.title)}</p>
+                  </div>
+                  <p class="text-[10.5px] font-semibold ${step.state === 'current' ? 'text-orange' : 'text-navy/55'} mt-0.5">
+                    ${esc(step.time)} · ${esc(step.location)}
+                  </p>
+                  <p class="text-[11px] ${step.state === 'pending' ? 'text-navy/45' : 'text-navy/75'} leading-relaxed mt-1">
+                    ${esc(step.detail)}
+                  </p>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Prendas incluidas -->
+        <div class="rounded-2xl border border-navy/12 bg-card p-4 space-y-2.5">
+          <h5 class="text-[11px] font-extrabold uppercase tracking-wide text-navy/60">Prendas del pedido (${o.items.reduce((a, i) => a + i.qty, 0)})</h5>
+          <div class="divide-y divide-navy/10">
+            ${o.items.map((it) => {
+              const prod = findProductById(it.id);
+              const photo = it.photo || (prod && prod.photo) || '';
+              return `
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                  <div onclick="if(findProductById('${esc(it.id)}')){ closeModal('account-drawer'); openPdp('${esc(it.id)}'); }" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+                    ${photo
+                      ? `<img src="${esc(photo)}" alt="${esc(it.name)}" class="w-11 h-11 rounded-xl object-cover border border-navy/10 bg-paper shrink-0" />`
+                      : `<span class="w-11 h-11 rounded-xl border border-navy/10 bg-paper flex items-center justify-center text-sm shrink-0">🐾</span>`}
+                    <div class="min-w-0">
+                      <p class="text-xs font-extrabold text-navy truncate hover:text-orange transition">${esc(it.name)}</p>
+                      <p class="text-[10.5px] text-navy/65">Talla ${esc(it.size)}${it.petName ? ` · Para ${esc(it.petName)}` : ''} · Cant. ${it.qty}</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-black text-navy shrink-0">${money(it.price * it.qty)}</span>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <!-- Resumen de pago -->
+          <div class="pt-3 border-t border-navy/10 space-y-1 text-[11.5px]">
+            <div class="flex justify-between text-navy/70"><span>Subtotal</span><span class="font-bold text-navy">${money(o.subtotal)}</span></div>
+            ${o.discount > 0 ? `<div class="flex justify-between text-green font-bold"><span>Descuento (${esc(o.couponCode)})</span><span>-${money(o.discount)}</span></div>` : ''}
+            <div class="flex justify-between text-navy/70"><span>Envío 100% seguro</span><span class="font-bold text-green">Gratis</span></div>
+            <div class="flex justify-between text-sm font-black text-navy pt-1.5 border-t border-navy/10"><span>Total pagado</span><span>${money(o.total)}</span></div>
+            <p class="text-[10.5px] text-navy/60 pt-1"><strong>Pago:</strong> ${esc(o.paymentSummary)}</p>
+            ${o.isGift ? `<p class="text-[10.5px] font-bold text-navy bg-yellow/35 px-2.5 py-1 rounded-lg mt-1">🎁 Empaque de regalo (sin precios)${o.giftNote ? ` · "${esc(o.giftNote)}"` : ''}</p>` : ''}
+          </div>
+        </div>
+
+        <!-- Acciones rápidas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="reorderFromHistory('${esc(o.id)}')" class="py-2.5 px-4 rounded-full bg-navy hover:bg-orange text-card hover:text-navy font-bold text-xs transition">
+            Volver a pedir
+          </button>
+          <a href="https://wa.link/kn0vrc" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-full border-[1.5px] border-navy text-navy hover:bg-green hover:border-green font-bold text-xs text-center no-underline transition">
+            Soporte por WhatsApp
+          </a>
+        </div>
+      `;
+    }
+
+    function copyOrderTracking(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      showToast(`Guía ${code} copiada al portapapeles.`);
+    }
+
+    function reorderFromHistory(orderId) {
+      const o = app.orders.find((x) => x.id === orderId);
+      if (!o) return;
+      let count = 0;
+      o.items.forEach((it) => {
+        const prod = findProductById(it.id) || {
+          id: it.id,
+          name: it.name,
+          category: it.category,
+          price: it.price,
+          photo: it.photo || '',
+          svg: ''
+        };
+        addToCart(prod, it.size, '', it.qty, it.petName || '', true);
+        count += it.qty;
+      });
+      closeModal('account-drawer');
+      toggleCartDrawer(true);
+      showToast(`Añadimos ${count} prenda(s) del pedido #${o.id} al carrito.`);
+    }
+
+    function openLatestOrderTracking() {
+      closeModal('modal-checkout');
+      if (!isLoggedInUser()) {
+        app.user = { name: (app.addresses[0] && app.addresses[0].recipient) || 'Cliente LUHA', email: 'cliente@luhafriends.com', provider: 'LUHA' };
+        $('auth-dot').classList.remove('hidden');
+      syncMobileDockUI();
+        syncMobileDockUI();
+      }
+      openAccountDrawer('order-detail');
     }
 
     function saveAccountProfile(e) {
@@ -7217,6 +8117,7 @@
     function completeSocialAuth(name, email, provider) {
       app.user = { name, email, provider };
       $('auth-dot').classList.remove('hidden');
+      syncMobileDockUI();
       closeModal('modal-google-oauth');
       closeModal('modal-facebook-oauth');
       closeModal('modal-auth');
@@ -7325,6 +8226,7 @@
       const name = contact.includes('@') ? contact.split('@')[0] : contact;
       app.user = { name, contact };
       $('auth-dot').classList.remove('hidden');
+      syncMobileDockUI();
       closeModal('modal-auth');
       updateCartUI();
       showToast(`Bienvenido(a) de nuevo, ${name}`);
@@ -7362,6 +8264,7 @@
       err.classList.add('hidden');
       app.user = { name: fullName, contact };
       $('auth-dot').classList.remove('hidden');
+      syncMobileDockUI();
       closeModal('modal-auth');
       updateCartUI();
       showToast(`¡Cuenta creada con éxito, ${fullName}!`);
@@ -7370,6 +8273,7 @@
     function enterAsGuest() {
       app.user = { name: 'Invitado', isGuest: true };
       $('auth-dot').classList.remove('hidden');
+      syncMobileDockUI();
       closeModal('modal-auth');
       updateCartUI();
       showToast('Navegando como invitado en LUHA Friends.');
@@ -7898,6 +8802,7 @@
     updateCartUI();
     updateFavoritesUI();
     syncPetBadge();
+    syncMobileDockUI();
     route();
     if (app.view === 'home') {
       startIntroSnowEffect(3000);
