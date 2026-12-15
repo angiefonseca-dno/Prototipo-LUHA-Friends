@@ -960,13 +960,23 @@
 
     @media (max-width: 900px) {
       .footer-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 18px;
       }
-    }
 
-    @media (max-width: 520px) {
-      .footer-grid {
-        grid-template-columns: 1fr;
+      .footer-brand-col {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(30, 34, 71, 0.08);
+      }
+
+      .footer-brand-col > * {
+        margin-top: 0 !important;
       }
     }
 
@@ -1746,8 +1756,6 @@
                 <button type="button" role="menuitem" class="dd-item" onclick="goCollection('Animales')">Animales</button>
                 <button type="button" role="menuitem" class="dd-item" onclick="goCollection('Flores')">Flores</button>
                 <button type="button" role="menuitem" class="dd-item" onclick="goCollection('Comida')">Comida</button>
-                <button type="button" role="menuitem" class="dd-item" onclick="goCollection('Amor y amistad')">Amor y amistad</button>
-                <button type="button" role="menuitem" class="dd-item" onclick="goCollection('Toy Story')">Toy Story</button>
               </div>
             </div>
           </div>
@@ -2101,7 +2109,7 @@
         <div class="footer-grid pb-8 border-b border-navy/10">
 
           <!-- Columna 1: Logo arriba + 3 botones circulares -->
-          <div class="space-y-4">
+          <div class="footer-brand-col space-y-4">
             <div class="flex items-center">
               <a href="#/" onclick="selectMenuCategory('Inicio'); return false;" class="inline-flex items-center focus:outline-none">
                 <img src="img/LOGOLUHA.png" alt="LUHA Friends" class="h-9 sm:h-10 w-auto object-contain block" />
@@ -2169,7 +2177,7 @@
           <div>
             <h4 class="text-xs font-extrabold tracking-wide text-navy mb-3">Contacto</h4>
             <ul class="space-y-2 text-xs text-navy/75">
-              <li class="font-semibold text-navy">hola@luhafriends.com</li>
+              <li class="font-semibold text-navy break-words">hola@luhafriends.com</li>
               <li>+57 300 482 1900</li>
               <li>Bogotá · Envíos nacionales</li>
               <li>Lun - Sáb 9am - 6pm</li>
@@ -2271,8 +2279,6 @@
               <button type="button" onclick="goCollection('Animales')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Animales</button>
               <button type="button" onclick="goCollection('Flores')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Flores</button>
               <button type="button" onclick="goCollection('Comida')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Comida</button>
-              <button type="button" onclick="goCollection('Amor y amistad')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Amor y amistad</button>
-              <button type="button" onclick="goCollection('Toy Story')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Toy Story</button>
             </div>
           </div>
 
@@ -3841,7 +3847,7 @@
     const SEED_DEMO_PETS = true;
     const ALL_SIZES = ['XS', 'S', 'M', 'L', 'XL'];
     const CATEGORIES = ['Collares', 'Pañoletas', 'Chalecos', 'Sacos'];
-    const COLLECTIONS = ['Navidad', 'Animales', 'Flores', 'Comida', 'Amor y amistad', 'Toy Story'];
+    const COLLECTIONS = ['Navidad', 'Animales', 'Flores', 'Comida'];
     const COLORS = [['Navy', 'bg-navy'], ['Sky', 'bg-sky'], ['Verde', 'bg-green'], ['Naranja', 'bg-orange'], ['Amarillo', 'bg-yellow']];
 
     // Una imagen fija por especie para la guía de medidas
@@ -4518,9 +4524,7 @@
       'Navidad':        { c: ['#86bd3e', '#fd8040', '#fdcf3e'], motif: 'star',  desc: 'Edición festiva con estrellas y detalles dorados para las fotos de diciembre.' },
       'Animales':       { c: ['#fd8040', '#1e2247', '#fdcf3e'], motif: 'paw',   desc: 'Huellitas y diseños de la granja y la selva para peludos aventureros.' },
       'Flores':         { c: ['#9ed1dd', '#86bd3e', '#fdcf3e'], motif: 'flower',desc: 'Margaritas y girasoles en tonos frescos para paseos de primavera.' },
-      'Comida':         { c: ['#fdcf3e', '#fd8040', '#1e2247'], motif: 'slice', desc: 'Diseños antojadizos: pizza, tacos y helado para peludos con buen apetito.' },
-      'Amor y amistad': { c: ['#fd8040', '#1e2247', '#9ed1dd'], motif: 'heart', desc: 'Corazones y colores cálidos para regalar (o regalarte) algo especial.' },
-      'Toy Story':      { c: ['#9ed1dd', '#fdcf3e', '#1e2247'], motif: 'cloud', desc: 'Inspirada en el mundo de los juguetes: nubes, estrellas y aventura en el cuarto de juegos.' }
+      'Comida':         { c: ['#fdcf3e', '#fd8040', '#1e2247'], motif: 'slice', desc: 'Diseños antojadizos: pizza, tacos y helado para peludos con buen apetito.' }
     };
 
     // =========================================================================
@@ -4694,7 +4698,7 @@
       {
         id: 'pop-8',
         category: 'Collares',
-        collection: 'Amor y amistad',
+        collection: 'Flores',
         badge: 'Destacado',
         name: 'Collar Paseo Rosa',
         desc: 'Interior acolchado con hebilla metálica y placa dorada.',
@@ -4856,9 +4860,7 @@
     const GEN_NAMES = {
       'Animales':       { Collares: 'Collar Huellitas Felices', 'Pañoletas': 'Pañoleta Safari Mini', Chalecos: 'Chaleco Granja Aventurera', Sacos: 'Saco Osito Abrigado' },
       'Flores':         { Collares: 'Collar Jardín en Flor', 'Pañoletas': 'Pañoleta Margaritas', Chalecos: 'Chaleco Primavera', Sacos: 'Saco Girasol Suave' },
-      'Comida':         { Collares: 'Collar Pizza Party', 'Pañoletas': 'Pañoleta Tacos y Fiesta', Chalecos: 'Chaleco Barista Peludo', Sacos: 'Saco Helado de Fresa' },
-      'Amor y amistad': { Collares: 'Collar Mejores Amigos', 'Pañoletas': 'Pañoleta Corazón Contento', Chalecos: 'Chaleco Cupido', Sacos: 'Saco Abrazo Eterno' },
-      'Toy Story':      { Collares: 'Collar Vaquero del Oeste', 'Pañoletas': 'Pañoleta Cielo de Nubes', Chalecos: 'Chaleco Aventura Espacial', Sacos: 'Saco Cuarto de Juguetes' }
+      'Comida':         { Collares: 'Collar Pizza Party', 'Pañoletas': 'Pañoleta Tacos y Fiesta', Chalecos: 'Chaleco Barista Peludo', Sacos: 'Saco Helado de Fresa' }
     };
     const CAT_BASE_PRICE = { Collares: 42000, 'Pañoletas': 36000, Chalecos: 90000, Sacos: 78000 };
     const CAT_SHORT = {
