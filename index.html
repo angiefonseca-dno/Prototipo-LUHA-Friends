@@ -203,9 +203,9 @@
       .hero-block {
         width: 100%;
         aspect-ratio: auto;
-        /* Recorta progresivamente la parte superior vacía de la imagen al crecer el ancho (280px → 767px),
-           manteniendo margen cómodo debajo del menú y los peludos anclados abajo sin cortar los lados */
-        height: clamp(385px, calc(222px + 66vw), min(136.14vw, 735px));
+        /* Altura proporcional al ancho móvil que acomoda la tipografía protagonista estilo Apple
+           arriba y mantiene los peludos anclados abajo sin cortar los lados */
+        height: clamp(460px, calc(280px + 68vw), min(136.14vw, 800px));
         min-height: 0;
         max-height: none;
         padding-top: 0;
@@ -401,6 +401,12 @@
 
       .hero-bg-mobile {
         display: block;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
         object-position: center bottom;
       }
     }
@@ -486,40 +492,43 @@
       }
 
       .hero-card-slide > div {
-        padding: 0 clamp(12px, 4.2vw, 24px);
+        padding: 0 clamp(12px, 3.2vw, 20px);
       }
 
       .hero-copy-box {
         margin: 0 auto;
-        max-width: min(94%, 540px);
+        width: 100%;
+        max-width: 100%;
         text-align: center;
         align-items: center;
       }
 
       .hero-title {
-        font-size: clamp(17px, calc(12px + 2.6vw), 30px);
-        line-height: 1.08;
+        font-size: clamp(25px, calc(12px + 4.9vw), 42px);
+        line-height: 1.05;
+        letter-spacing: -0.032em;
         text-wrap: balance;
       }
 
       .hero-desc {
-        margin-top: clamp(6px, calc(4px + 1vw), 11px);
-        font-size: clamp(10.5px, calc(8.5px + 1vw), 14.5px);
-        line-height: 1.36;
-        max-width: 42ch;
+        margin-top: clamp(8px, calc(5px + 1.2vw), 14px);
+        font-size: clamp(13.5px, calc(9.5px + 1.5vw), 18.5px);
+        line-height: 1.32;
+        width: 100%;
+        max-width: 100%;
         margin-left: auto;
         margin-right: auto;
         text-wrap: balance;
       }
 
       .hero-cta-wrap {
-        margin-top: clamp(9px, calc(6px + 1.3vw), 15px);
+        margin-top: clamp(14px, calc(10px + 1.4vw), 20px);
         justify-content: center;
       }
 
       .hero-cta-btn {
-        font-size: clamp(10px, calc(8px + 0.8vw), 13.5px);
-        padding: clamp(7px, 1.8vw, 10px) clamp(15px, 4.2vw, 24px);
+        font-size: clamp(13px, calc(10.5px + 0.8vw), 15.5px);
+        padding: clamp(10px, 2.5vw, 12px) clamp(22px, 5.5vw, 28px);
       }
 
       .hero-dots-capsule {
@@ -1526,8 +1535,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 4px;
-        width: min(calc(100% - 28px), 348px);
-        padding: 6px;
+        width: min(calc(100% - 24px), 372px);
+        padding: 5px;
         border-radius: 999px;
         background: rgba(24, 28, 56, 0.92);
         backdrop-filter: blur(20px) saturate(170%);
@@ -1604,6 +1613,33 @@
         right: 16px !important;
         left: 16px !important;
         justify-content: center;
+      }
+
+      .mobile-drawer-link {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 15px;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--navy);
+        background: var(--paper);
+        border: 1px solid rgba(30, 34, 71, 0.08);
+        text-align: left;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+
+      .mobile-drawer-link:hover {
+        background: rgba(158, 209, 221, 0.35);
+      }
+
+      .mobile-drawer-link.active {
+        background: var(--navy);
+        color: var(--card);
+        border-color: var(--navy);
       }
     }
 
@@ -1722,7 +1758,7 @@
           <button type="button" onclick="selectMenuCategory('Sacos')" data-menu="Sacos" class="nav-link">Sacos</button>
         </nav>
 
-        <!-- Derecha: Escritorio (Tallas · Galería · Cuenta · Favoritos · Carrito) | Móvil (Carrito · Hamburguesa; los 4 accesos van en la barra inferior flotante) -->
+        <!-- Derecha: Escritorio (Tallas · Galería · Cuenta · Favoritos · Carrito) | Móvil (Solo Hamburguesa; los 5 accesos van en la barra inferior flotante) -->
         <div class="nav-actions flex items-center justify-end gap-1 sm:gap-2">
           <button type="button" onclick="openPetsDrawer()" id="pets-nav-btn" aria-label="Mis mascotas y asistente de tallas" title="Mis mascotas y asistente de tallas" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1757,7 +1793,7 @@
             <span id="fav-count-badge" class="hidden absolute top-1 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-orange text-navy text-[10px] font-extrabold flex items-center justify-center">0</span>
           </button>
 
-          <button type="button" onclick="toggleCartDrawer(true)" aria-label="Carrito" class="header-icon-btn">
+          <button type="button" onclick="toggleCartDrawer(true)" aria-label="Carrito" title="Carrito de compras" class="header-icon-btn desktop-only-action">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="9" cy="20" r="1.5"/>
               <circle cx="18" cy="20" r="1.5"/>
@@ -1768,32 +1804,12 @@
 
           <!-- Botón menú móvil (< 768px) -->
           <button type="button" onclick="toggleMobileNav()" aria-label="Abrir menú" class="mobile-menu-toggle header-icon-btn">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="4" y1="7" x2="20" y2="7"/>
               <line x1="4" y1="12" x2="20" y2="12"/>
               <line x1="4" y1="17" x2="20" y2="17"/>
             </svg>
           </button>
-        </div>
-      </div>
-
-      <!-- Drawer móvil desplegable (< 768px) -->
-      <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-navy/10 bg-card/95 backdrop-blur-md px-4 py-3.5">
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="selectMenuCategory('Inicio'); toggleMobileNav();" data-menu="Inicio" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Inicio</button>
-          <button type="button" onclick="toggleMobileCols()" data-menu="Colecciones" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Colecciones ▾</button>
-          <button type="button" onclick="selectMenuCategory('Collares'); toggleMobileNav();" data-menu="Collares" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Collares</button>
-          <button type="button" onclick="selectMenuCategory('Pañoletas'); toggleMobileNav();" data-menu="Pañoletas" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Pañoletas</button>
-          <button type="button" onclick="selectMenuCategory('Chalecos'); toggleMobileNav();" data-menu="Chalecos" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Chalecos</button>
-          <button type="button" onclick="selectMenuCategory('Sacos'); toggleMobileNav();" data-menu="Sacos" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Sacos</button>
-        </div>
-        <div id="mobile-cols-list" class="hidden mt-2 grid grid-cols-2 gap-2">
-          <button type="button" onclick="goCollection('Navidad')" class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30"><span>Navidad</span><span class="badge-new">Nueva</span></button>
-          <button type="button" onclick="goCollection('Animales')" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30">Animales</button>
-          <button type="button" onclick="goCollection('Flores')" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30">Flores</button>
-          <button type="button" onclick="goCollection('Comida')" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30">Comida</button>
-          <button type="button" onclick="goCollection('Amor y amistad')" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30">Amor y amistad</button>
-          <button type="button" onclick="goCollection('Toy Story')" class="text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/30">Toy Story</button>
         </div>
       </div>
     </header>
@@ -2192,13 +2208,23 @@
 
       <!-- 3. Favoritos -->
       <button type="button" id="mob-nav-fav" onclick="openFavoritesDrawer()" aria-label="Mis favoritos" title="Favoritos" class="mobile-dock-btn">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
         </svg>
         <span id="mob-fav-badge" class="mobile-dock-badge bg-orange text-navy">0</span>
       </button>
 
-      <!-- 4. Cuenta -->
+      <!-- 4. Carrito de compras -->
+      <button type="button" id="mob-nav-cart" onclick="toggleCartDrawer(true)" aria-label="Carrito de compras" title="Carrito" class="mobile-dock-btn">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="20" r="1.5"/>
+          <circle cx="18" cy="20" r="1.5"/>
+          <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 7H6"/>
+        </svg>
+        <span id="mob-cart-badge" class="mobile-dock-badge bg-orange text-navy">0</span>
+      </button>
+
+      <!-- 5. Cuenta -->
       <button type="button" id="mob-nav-account" onclick="openAuthModal()" aria-label="Mi cuenta" title="Cuenta" class="mobile-dock-btn">
         <span id="mob-account-icon-wrap" class="inline-flex items-center justify-center">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2215,6 +2241,64 @@
   <!-- =====================================================================
        MODALES Y DRAWERS INTERACTIVOS
        ===================================================================== -->
+
+  <!-- DRAWER LATERAL DERECHO: MENÚ HAMBURGUESA MÓVIL EN UNA SOLA COLUMNA (< 768px) -->
+  <div id="mobile-nav-drawer" class="hidden md:hidden fixed inset-0 z-50 modal-backdrop flex justify-end" role="dialog" aria-modal="true" aria-label="Menú principal móvil" onclick="if(event.target===this) closeMobileNavIfOpen()">
+    <div class="bg-card w-[82vw] max-w-[310px] h-full border-l border-navy/15 shadow-2xl p-5 overflow-y-auto overscroll-contain flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-navy/12">
+          <a href="#/" onclick="selectMenuCategory('Inicio'); closeMobileNavIfOpen(); return false;" class="inline-flex items-center focus:outline-none">
+            <img src="img/LOGOLUHA.png" alt="LUHA Friends" class="h-8 w-auto object-contain block" />
+          </a>
+          <button type="button" onclick="closeMobileNavIfOpen()" aria-label="Cerrar menú"
+                  class="w-9 h-9 rounded-full bg-paper hover:bg-orange text-navy font-bold flex items-center justify-center shrink-0 transition">✕</button>
+        </div>
+
+        <nav aria-label="Navegación móvil" class="mt-4 flex flex-col gap-2">
+          <button type="button" onclick="selectMenuCategory('Inicio'); closeMobileNavIfOpen();" data-menu="Inicio" class="mobile-drawer-link">
+            <span>Inicio</span>
+          </button>
+
+          <div class="flex flex-col">
+            <button type="button" onclick="toggleMobileCols()" data-menu="Colecciones" class="mobile-drawer-link" aria-expanded="false" id="mobile-cols-btn">
+              <span>Colecciones</span>
+              <svg id="mobile-cols-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-200"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="mobile-cols-list" class="hidden mt-1.5 ml-3 pl-3 border-l-2 border-sky flex flex-col gap-1.5">
+              <button type="button" onclick="goCollection('Navidad')" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-sky/25 hover:bg-sky/45 transition text-left">
+                <span>Navidad</span><span class="badge-new">Nueva</span>
+              </button>
+              <button type="button" onclick="goCollection('Animales')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Animales</button>
+              <button type="button" onclick="goCollection('Flores')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Flores</button>
+              <button type="button" onclick="goCollection('Comida')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Comida</button>
+              <button type="button" onclick="goCollection('Amor y amistad')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Amor y amistad</button>
+              <button type="button" onclick="goCollection('Toy Story')" class="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-bold text-navy bg-paper hover:bg-sky/35 transition">Toy Story</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="selectMenuCategory('Collares'); closeMobileNavIfOpen();" data-menu="Collares" class="mobile-drawer-link">
+            <span>Collares</span>
+          </button>
+
+          <button type="button" onclick="selectMenuCategory('Pañoletas'); closeMobileNavIfOpen();" data-menu="Pañoletas" class="mobile-drawer-link">
+            <span>Pañoletas</span>
+          </button>
+
+          <button type="button" onclick="selectMenuCategory('Chalecos'); closeMobileNavIfOpen();" data-menu="Chalecos" class="mobile-drawer-link">
+            <span>Chalecos</span>
+          </button>
+
+          <button type="button" onclick="selectMenuCategory('Sacos'); closeMobileNavIfOpen();" data-menu="Sacos" class="mobile-drawer-link">
+            <span>Sacos</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-navy/10">
+        <p class="text-[11px] text-center text-navy/55">Envíos 100% seguros a todo el país</p>
+      </div>
+    </div>
+  </div>
 
   <!-- DRAWER LATERAL: LISTA DE MIS MASCOTAS -->
   <div id="pets-drawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end" role="dialog" aria-modal="true" aria-labelledby="pets-title" onclick="if(event.target===this) closeModal('pets-drawer')">
@@ -5370,9 +5454,31 @@
     }, { passive: true });
     document.addEventListener('click', (e) => { if (!e.target.closest('#nav-collections')) closeDropdown(); });
 
-    function toggleMobileNav() { $('mobile-nav-drawer').classList.toggle('hidden'); }
-    function closeMobileNavIfOpen() { $('mobile-nav-drawer').classList.add('hidden'); $('mobile-cols-list').classList.add('hidden'); }
-    function toggleMobileCols() { $('mobile-cols-list').classList.toggle('hidden'); }
+    function toggleMobileNav() {
+      const el = $('mobile-nav-drawer');
+      if (!el) return;
+      if (el.classList.contains('hidden')) openModal('mobile-nav-drawer');
+      else closeMobileNavIfOpen();
+    }
+    function closeMobileNavIfOpen() {
+      const el = $('mobile-nav-drawer');
+      if (el && !el.classList.contains('hidden')) closeModal('mobile-nav-drawer');
+      const cols = $('mobile-cols-list');
+      if (cols) cols.classList.add('hidden');
+      const chev = $('mobile-cols-chev');
+      if (chev) chev.style.transform = '';
+      const btn = $('mobile-cols-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    function toggleMobileCols() {
+      const cols = $('mobile-cols-list');
+      if (!cols) return;
+      const isHidden = cols.classList.toggle('hidden');
+      const chev = $('mobile-cols-chev');
+      if (chev) chev.style.transform = isHidden ? '' : 'rotate(180deg)';
+      const btn = $('mobile-cols-btn');
+      if (btn) btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    }
 
     // =========================================================================
     // BLOQUE 1: HERO CARRUSEL (ESCRITORIO + MÓVIL INDEPENDIENTES)
@@ -6613,6 +6719,12 @@
       badge.textContent = count;
       badge.classList.toggle('hidden', count === 0);
 
+      const mCartBadge = $('mob-cart-badge');
+      if (mCartBadge) {
+        mCartBadge.textContent = count;
+        mCartBadge.classList.toggle('on', count > 0);
+      }
+
       $('drawer-total').textContent = money(total);
       $('drawer-user-label').textContent = app.user
         ? `Sesión activa: ${app.user.name}${app.user.provider ? ' (' + app.user.provider + ')' : ''}`
@@ -7490,7 +7602,7 @@
       }
     }
 
-    const MODAL_IDS = ['pets-drawer', 'modal-pet-editor', 'modal-address-editor', 'modal-payment-editor', 'account-drawer', 'favorites-drawer', 'modal-size-guide', 'modal-size', 'modal-custom', 'modal-auth', 'modal-google-oauth', 'modal-facebook-oauth', 'cart-drawer', 'modal-checkout', 'modal-gallery-lightbox'];
+    const MODAL_IDS = ['mobile-nav-drawer', 'pets-drawer', 'modal-pet-editor', 'modal-address-editor', 'modal-payment-editor', 'account-drawer', 'favorites-drawer', 'modal-size-guide', 'modal-size', 'modal-custom', 'modal-auth', 'modal-google-oauth', 'modal-facebook-oauth', 'cart-drawer', 'modal-checkout', 'modal-gallery-lightbox'];
 
     function syncBodyScrollLock() {
       const anyOpen = MODAL_IDS.some((mId) => {
@@ -7504,17 +7616,20 @@
       const petsBtn = $('mob-nav-pets');
       const galBtn = $('mob-nav-gallery');
       const favBtn = $('mob-nav-fav');
+      const cartBtn = $('mob-nav-cart');
       const accBtn = $('mob-nav-account');
-      if (!petsBtn || !galBtn || !favBtn || !accBtn) return;
+      if (!petsBtn || !galBtn || !favBtn || !cartBtn || !accBtn) return;
 
       const petsOpen = $('pets-drawer') && !$('pets-drawer').classList.contains('hidden');
       const favOpen = $('favorites-drawer') && !$('favorites-drawer').classList.contains('hidden');
+      const cartOpen = $('cart-drawer') && !$('cart-drawer').classList.contains('hidden');
       const accOpen = ($('account-drawer') && !$('account-drawer').classList.contains('hidden')) ||
                       ($('modal-auth') && !$('modal-auth').classList.contains('hidden'));
-      const galActive = !petsOpen && !favOpen && !accOpen && app.view === 'gallery';
+      const galActive = !petsOpen && !favOpen && !cartOpen && !accOpen && app.view === 'gallery';
 
       petsBtn.classList.toggle('active', petsOpen);
       favBtn.classList.toggle('active', favOpen);
+      cartBtn.classList.toggle('active', cartOpen);
       accBtn.classList.toggle('active', accOpen);
       galBtn.classList.toggle('active', galActive);
 
