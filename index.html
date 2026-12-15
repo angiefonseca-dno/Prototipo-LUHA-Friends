@@ -2746,13 +2746,17 @@
         <!-- Formulario Iniciar sesión -->
         <form id="auth-form-login" onsubmit="submitAuthLogin(event)" class="space-y-3">
           <div>
-            <label class="block text-[11px] font-bold text-navy mb-1">Correo electrónico o celular *</label>
-            <input type="text" id="auth-login-contact" required placeholder="tu@correo.com o 300 482 1900" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+            <label for="auth-login-contact" class="block text-[11px] font-bold text-navy mb-1">Correo electrónico o celular *</label>
+            <input type="text" id="auth-login-contact" name="username" autocomplete="username" required placeholder="tu@correo.com o 300 482 1900" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-navy mb-1">Contraseña *</label>
-            <input type="password" required placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+            <label for="auth-login-pass" class="block text-[11px] font-bold text-navy mb-1">Contraseña *</label>
+            <div class="relative">
+              <input type="password" id="auth-login-pass" name="password" autocomplete="current-password" required placeholder="••••••••" class="w-full px-3.5 py-2 pr-14 rounded-xl bg-paper border border-navy/15 text-xs" />
+              <button type="button" onclick="togglePasswordVisibility('auth-login-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-navy/60 hover:text-navy">Ver</button>
+            </div>
           </div>
+          <p id="auth-login-error" class="hidden text-[11px] font-bold text-orange"></p>
           <button type="submit" class="w-full py-2.5 rounded-full bg-navy hover:bg-orange text-card hover:text-navy font-bold text-xs transition">
             Iniciar sesión
           </button>
@@ -2762,13 +2766,13 @@
         <form id="auth-form-register" onsubmit="submitAuthRegister(event)" class="hidden space-y-3">
           <div>
             <label for="reg-fullname" class="block text-[11px] font-bold text-navy mb-1">Nombre y apellido *</label>
-            <input type="text" id="reg-fullname" required placeholder="Ej. Laura Martínez" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+            <input type="text" id="reg-fullname" name="name" autocomplete="name" required placeholder="Ej. Laura Martínez" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
           </div>
 
           <div>
             <label for="reg-contact" class="block text-[11px] font-bold text-navy mb-1">Correo o celular *</label>
             <div class="flex gap-2">
-              <input type="text" id="reg-contact" required placeholder="correo@ejemplo.com o 3001234567" class="flex-1 px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+              <input type="text" id="reg-contact" name="email" autocomplete="email" required placeholder="correo@ejemplo.com o 3001234567" class="flex-1 px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
               <button type="button" id="reg-send-code-btn" onclick="sendRegisterVerificationCode()" class="px-3.5 py-2 rounded-xl bg-navy hover:bg-orange text-card hover:text-navy font-bold text-[11px] whitespace-nowrap transition">
                 Enviar código
               </button>
@@ -2780,7 +2784,7 @@
           <div id="reg-verify-section" class="hidden p-3.5 rounded-2xl bg-paper border border-sky/65 space-y-2">
             <label for="reg-code-input" class="block text-[11px] font-bold text-navy">Confirmación de código enviado *</label>
             <div class="flex gap-2">
-              <input type="text" id="reg-code-input" maxlength="6" placeholder="Código de 4 dígitos" class="flex-1 px-3 py-2 rounded-xl bg-card border border-navy/15 text-xs font-extrabold tracking-widest text-center" />
+              <input type="text" id="reg-code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 4 dígitos" class="flex-1 px-3 py-2 rounded-xl bg-card border border-navy/15 text-xs font-extrabold tracking-widest text-center" />
               <button type="button" id="reg-verify-btn" onclick="verifyRegisterCode()" class="px-4 py-2 rounded-xl bg-green hover:bg-navy text-navy hover:text-card font-bold text-[11px] transition">
                 Confirmar
               </button>
@@ -2792,11 +2796,17 @@
           <div id="reg-passwords-section" class="hidden space-y-3 pt-1">
             <div>
               <label for="reg-password" class="block text-[11px] font-bold text-navy mb-1">Contraseña *</label>
-              <input type="password" id="reg-password" minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+              <div class="relative">
+                <input type="password" id="reg-password" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2 pr-14 rounded-xl bg-paper border border-navy/15 text-xs" />
+                <button type="button" onclick="togglePasswordVisibility('reg-password', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-navy/60 hover:text-navy">Ver</button>
+              </div>
             </div>
             <div>
               <label for="reg-password-confirm" class="block text-[11px] font-bold text-navy mb-1">Confirmar contraseña *</label>
-              <input type="password" id="reg-password-confirm" minlength="6" placeholder="Repite tu contraseña" class="w-full px-3.5 py-2 rounded-xl bg-paper border border-navy/15 text-xs" />
+              <div class="relative">
+                <input type="password" id="reg-password-confirm" autocomplete="new-password" minlength="6" placeholder="Repite tu contraseña" class="w-full px-3.5 py-2 pr-14 rounded-xl bg-paper border border-navy/15 text-xs" />
+                <button type="button" onclick="togglePasswordVisibility('reg-password-confirm', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-navy/60 hover:text-navy">Ver</button>
+              </div>
             </div>
           </div>
 
@@ -3132,7 +3142,7 @@
   </div>
 
   <!-- =====================================================================
-       VENTANA EMERGENTE OAUTH: ACCEDER CON GOOGLE (SELECTOR DE CUENTA AUTOMÁTICO)
+       VENTANA EMERGENTE OAUTH: ACCEDER CON GOOGLE (INTERFAZ LIMPIA POR DISPOSITIVO)
        ===================================================================== -->
   <div id="modal-google-oauth" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-label="Acceder con Google" onclick="if(event.target===this) closeModal('modal-google-oauth')">
     <div class="oauth-window w-full max-w-[540px] my-auto">
@@ -3144,7 +3154,7 @@
             <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.01C.37 7.45 0 8.88 0 10.38s.37 2.93 1.01 4.2l4.02-3.14Z"/>
             <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.01 6.82l4.02 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
           </svg>
-          <span class="font-medium text-[#202124] truncate">accounts.google.com/v3/signin/accountchooser · luhafriends.com</span>
+          <span class="font-medium text-[#202124] truncate">accounts.google.com · Acceder en luhafriends.com</span>
         </div>
         <button type="button" onclick="closeModal('modal-google-oauth')" aria-label="Cerrar ventana de Google" class="w-7 h-7 rounded-full hover:bg-black/10 text-[#5f6368] font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
@@ -3159,7 +3169,8 @@
         <span class="text-sm font-medium text-[#5f6368]">Acceder con Google</span>
       </div>
 
-      <div id="google-chooser-body" class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+      <!-- VISTA A: SELECTOR DE CUENTAS (SOLO SI EL USUARIO YA INICIÓ CON GOOGLE EN ESTE DISPOSITIVO) -->
+      <div id="google-chooser-body" class="hidden p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
         <div class="sm:col-span-5 space-y-2">
           <h4 class="text-2xl font-normal text-[#202124] leading-snug">Elige una cuenta</h4>
           <p class="text-sm text-[#202124]">
@@ -3170,7 +3181,7 @@
         <div class="sm:col-span-7">
           <div id="google-accounts-list"></div>
 
-          <button type="button" onclick="toggleGoogleOtherAccount(true)" class="google-account-row">
+          <button type="button" onclick="setGoogleOAuthView('email')" class="google-account-row">
             <span class="w-8 h-8 rounded-full border border-[#dadce0] flex items-center justify-center text-[#5f6368] shrink-0">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="8" r="4"/>
@@ -3181,25 +3192,90 @@
           </button>
 
           <p class="mt-5 text-[11.5px] text-[#5f6368] leading-relaxed">
-            Antes de usar luhafriends.com, revisa su <span class="text-[#1a73e8] font-medium">Política de privacidad</span> y condiciones del servicio.
+            Para continuar, Google compartirá tu nombre y dirección de correo electrónico con <span class="text-[#1a73e8] font-medium">luhafriends.com</span>.
           </p>
         </div>
       </div>
 
-      <form id="google-other-body" onsubmit="submitGoogleOtherAccount(event)" class="hidden p-6 sm:p-8 space-y-4">
-        <div class="flex items-center justify-between">
+      <!-- VISTA B: INTERFAZ ESTÁNDAR DE INGRESO CON GOOGLE (PASO 1: CORREO) -->
+      <form id="google-email-body" onsubmit="submitGoogleEmailStep(event)" class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+        <div class="sm:col-span-5 space-y-2">
+          <h4 class="text-2xl font-normal text-[#202124] leading-snug">Acceder</h4>
+          <p class="text-sm text-[#202124]">
+            Usa tu cuenta de Google para ir a <span class="text-[#1a73e8] font-semibold">luhafriends.com</span>
+          </p>
+          <button type="button" id="google-back-chooser-btn" onclick="setGoogleOAuthView('chooser')" class="hidden pt-1 text-xs font-semibold text-[#1a73e8] hover:underline">
+            ← Elegir una cuenta guardada
+          </button>
+        </div>
+
+        <div class="sm:col-span-7 space-y-3.5">
           <div>
-            <h4 class="text-xl font-normal text-[#202124]">Acceder</h4>
-            <p class="text-xs text-[#5f6368] mt-0.5">Usa tu cuenta de Google para continuar en <span class="text-[#1a73e8] font-semibold">luhafriends.com</span></p>
+            <input type="email" id="google-other-email" name="email" autocomplete="username email" required
+                   placeholder="Correo electrónico o teléfono"
+                   class="w-full px-3.5 py-3 rounded-md border border-[#dadce0] text-sm text-[#202124] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]" />
+            <p class="mt-2 text-xs text-[#5f6368] leading-relaxed">
+              Escribe tu correo de Gmail para continuar. Si tu navegador tiene autocompletado activo, podrás elegir tu cuenta directamente.
+            </p>
           </div>
-          <button type="button" onclick="toggleGoogleOtherAccount(false)" class="text-xs font-semibold text-[#1a73e8] hover:underline">← Volver</button>
+
+          <div class="flex items-center justify-between gap-2 pt-3">
+            <button type="button" onclick="closeModal('modal-google-oauth')" class="px-3 py-2 rounded-md text-xs font-semibold text-[#1a73e8] hover:bg-[#f1f3f4] transition">
+              Cancelar
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold transition">
+              Siguiente
+            </button>
+          </div>
         </div>
-        <div>
-          <input type="email" id="google-other-email" required placeholder="Correo electrónico o teléfono" class="w-full px-3.5 py-3 rounded-md border border-[#dadce0] text-sm focus:outline-none focus:border-[#1a73e8]" />
+      </form>
+
+      <!-- VISTA C: INTERFAZ DE INGRESO CON GOOGLE (PASO 2: CONFIRMACIÓN Y NOMBRE/CONTRASEÑA) -->
+      <form id="google-pass-body" onsubmit="submitGooglePasswordStep(event)" class="hidden p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+        <div class="sm:col-span-5 space-y-2.5">
+          <h4 class="text-2xl font-normal text-[#202124] leading-snug">Te damos la bienvenida</h4>
+          <button type="button" onclick="setGoogleOAuthView('email')"
+                  class="inline-flex items-center gap-2 max-w-full px-3 py-1 rounded-full border border-[#dadce0] hover:bg-[#f8f9fa] text-xs font-medium text-[#202124] transition">
+            <span id="google-step2-avatar" class="w-5 h-5 rounded-full bg-[#1a73e8] text-white text-[10px] font-bold flex items-center justify-center shrink-0">U</span>
+            <span id="google-step2-email-pill" class="truncate">usuario@gmail.com</span>
+            <span class="text-[#5f6368] shrink-0">▾</span>
+          </button>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="toggleGoogleOtherAccount(false)" class="px-4 py-2 rounded-md text-xs font-semibold text-[#1a73e8] hover:bg-[#f1f3f4]">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-md bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold">Siguiente</button>
+
+        <div class="sm:col-span-7 space-y-3">
+          <div>
+            <label for="google-step2-name" class="block text-[11px] font-medium text-[#5f6368] mb-1">Nombre visible en tu cuenta</label>
+            <input type="text" id="google-step2-name" name="name" autocomplete="name" required maxlength="48"
+                   placeholder="Tu nombre y apellido"
+                   class="w-full px-3.5 py-2.5 rounded-md border border-[#dadce0] text-sm text-[#202124] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]" />
+          </div>
+
+          <div>
+            <label for="google-step2-pass" class="block text-[11px] font-medium text-[#5f6368] mb-1">Ingresa tu contraseña</label>
+            <input type="password" id="google-step2-pass" name="password" autocomplete="current-password" required
+                   placeholder="Contraseña de Google"
+                   class="w-full px-3.5 py-2.5 rounded-md border border-[#dadce0] text-sm text-[#202124] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8]" />
+          </div>
+
+          <div class="flex flex-col gap-1.5 pt-0.5 text-xs text-[#202124]">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="google-show-pass" onchange="$('google-step2-pass').type = this.checked ? 'text' : 'password'" class="w-3.5 h-3.5 accent-[#1a73e8]" />
+              <span>Mostrar contraseña</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[#5f6368]">
+              <input type="checkbox" id="google-remember-device" checked class="w-3.5 h-3.5 accent-[#1a73e8]" />
+              <span>Recordar esta cuenta en este dispositivo</span>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-3">
+            <button type="button" onclick="setGoogleOAuthView('email')" class="px-3 py-2 rounded-md text-xs font-semibold text-[#1a73e8] hover:bg-[#f1f3f4] transition">
+              ← Atrás
+            </button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-semibold transition">
+              Siguiente
+            </button>
+          </div>
         </div>
       </form>
 
@@ -3215,7 +3291,7 @@
   </div>
 
   <!-- =====================================================================
-       VENTANA EMERGENTE OAUTH: INICIAR SESIÓN EN FACEBOOK
+       VENTANA EMERGENTE OAUTH: INICIAR SESIÓN EN FACEBOOK (DINÁMICO POR DISPOSITIVO)
        ===================================================================== -->
   <div id="modal-facebook-oauth" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain" role="dialog" aria-modal="true" aria-label="Iniciar sesión en Facebook" onclick="if(event.target===this) closeModal('modal-facebook-oauth')">
     <div class="oauth-window w-full max-w-[430px] my-auto">
@@ -3224,7 +3300,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
           </svg>
-          <span class="font-medium text-[#202124] truncate">facebook.com/login.php · luhafriends.com</span>
+          <span class="font-medium text-[#202124] truncate">facebook.com/login · luhafriends.com</span>
         </div>
         <button type="button" onclick="closeModal('modal-facebook-oauth')" aria-label="Cerrar ventana de Facebook" class="w-7 h-7 rounded-full hover:bg-black/10 text-[#5f6368] font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
@@ -3236,33 +3312,54 @@
           </svg>
         </div>
 
-        <h4 class="text-base font-bold text-[#1c1e21] mb-4">Iniciar sesión en Facebook</h4>
+        <!-- VISTA LOGIN FACEBOOK -->
+        <div id="fb-login-view">
+          <h4 class="text-base font-bold text-[#1c1e21] mb-1">Iniciar sesión en Facebook</h4>
+          <p class="text-xs text-[#606770] mb-4">Inicia sesión con tu cuenta de Facebook para continuar en <strong>LUHA Friends</strong>.</p>
 
-        <button type="button" onclick="loginWithDetectedFacebook()" class="w-full mb-4 p-2.5 rounded-xl border border-[#dddfe2] bg-[#f5f6f7] hover:bg-[#ebedf0] flex items-center justify-between gap-3 transition">
-          <span class="flex items-center gap-2.5 min-w-0">
-            <span class="w-9 h-9 rounded-full bg-[#1877F2] text-white font-bold text-xs flex items-center justify-center shrink-0">AF</span>
-            <span class="text-left min-w-0">
-              <span class="block text-xs font-bold text-[#1c1e21] truncate">Continuar como Angie Fonseca</span>
-              <span class="block text-[11px] text-[#606770] truncate">Sesión activa · Un clic para entrar</span>
-            </span>
-          </span>
-          <span class="px-2.5 py-1 rounded-full bg-[#1877F2] text-white text-[10.5px] font-bold shrink-0">Entrar</span>
-        </button>
+          <!-- Cuentas de Facebook guardadas únicamente por este usuario en este dispositivo -->
+          <div id="fb-saved-accounts-wrap" class="hidden mb-4 space-y-2 text-left"></div>
 
-        <form onsubmit="submitFacebookPopup(event)" class="space-y-3">
-          <input type="text" id="fb-login-contact" required placeholder="Correo electrónico o número de móvil" class="fb-input" />
-          <input type="password" id="fb-login-pass" required placeholder="Contraseña" class="fb-input" />
+          <form onsubmit="submitFacebookPopup(event)" class="space-y-3">
+            <input type="text" id="fb-login-contact" name="username" autocomplete="username" required placeholder="Correo electrónico o número de móvil" class="fb-input" />
+            <div class="relative">
+              <input type="password" id="fb-login-pass" name="password" autocomplete="current-password" required placeholder="Contraseña" class="fb-input pr-14" />
+              <button type="button" onclick="togglePasswordVisibility('fb-login-pass', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#606770] hover:text-[#1c1e21]">Ver</button>
+            </div>
+            <label class="flex items-center gap-2 text-left text-xs text-[#606770] cursor-pointer px-0.5">
+              <input type="checkbox" id="fb-remember-device" checked class="w-3.5 h-3.5 accent-[#1877F2]" />
+              <span>Recordar esta cuenta en este dispositivo</span>
+            </label>
 
-          <button type="submit" class="w-full py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-sm transition">
-            Iniciar sesión
-          </button>
-        </form>
+            <button type="submit" class="w-full py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-sm transition">
+              Iniciar sesión
+            </button>
+          </form>
 
-        <p class="mt-3 text-xs text-[#1877F2] font-medium">¿Has olvidado la contraseña?</p>
+          <div class="mt-5 pt-4 border-t border-[#dadce0]">
+            <button type="button" onclick="setFacebookOAuthView('signup')" class="w-full py-2 rounded-full border border-[#1877F2] text-[#1877F2] hover:bg-[#e7f3ff] font-bold text-xs transition">
+              Crear una cuenta nueva
+            </button>
+          </div>
+        </div>
 
-        <div class="mt-5 pt-4 border-t border-[#dadce0]">
-          <button type="button" onclick="loginWithDetectedFacebook()" class="w-full py-2 rounded-full border border-[#1877F2] text-[#1877F2] hover:bg-[#e7f3ff] font-bold text-xs transition">
-            Crear una cuenta
+        <!-- VISTA CREAR CUENTA EN FACEBOOK -->
+        <div id="fb-signup-view" class="hidden">
+          <h4 class="text-base font-bold text-[#1c1e21] mb-1">Crear cuenta de Facebook</h4>
+          <p class="text-xs text-[#606770] mb-4">Registra tus datos para ingresar a <strong>LUHA Friends</strong>.</p>
+
+          <form onsubmit="submitFacebookSignup(event)" class="space-y-3">
+            <input type="text" id="fb-reg-name" name="name" autocomplete="name" required maxlength="48" placeholder="Nombre y apellido" class="fb-input" />
+            <input type="text" id="fb-reg-contact" name="email" autocomplete="email" required placeholder="Correo electrónico o celular" class="fb-input" />
+            <input type="password" id="fb-reg-pass" name="new-password" autocomplete="new-password" required minlength="6" placeholder="Contraseña nueva (mín. 6 caracteres)" class="fb-input" />
+
+            <button type="submit" class="w-full py-2.5 rounded-full bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-sm transition">
+              Continuar con Facebook
+            </button>
+          </form>
+
+          <button type="button" onclick="setFacebookOAuthView('login')" class="mt-4 text-xs font-semibold text-[#1877F2] hover:underline">
+            ← Ya tengo una cuenta de Facebook
           </button>
         </div>
 
@@ -3856,11 +3953,13 @@
       Gato: 'img/guiademedidas/gato.jpeg'
     };
 
-    const DETECTED_GOOGLE_ACCOUNTS = [
-      { name: 'Natalia Fonseca', email: 'nataliaencurso@gmail.com', initial: 'N', color: '#7b1fa2' },
-      { name: 'Angie Natalia Fonseca Tibaquira', email: 'afonseca24@estudiantes.areandina.edu.co', initial: 'A', color: '#1e2247' },
-      { name: 'Angie Fonseca', email: 'angiefonseca.dno@gmail.com', initial: 'A', color: '#2e7d32' }
-    ];
+    // Configuración para conectar el selector real de cuentas de Google y Facebook en producción (requiere dominio https:// o http://localhost).
+    // Si quedan vacíos, la tienda abre una interfaz limpia para que cada visitante ingrese con sus propias cuentas y las guarde solo en su dispositivo.
+    const OAUTH_CONFIG = {
+      googleClientId: '',
+      facebookAppId: ''
+    };
+    const AVATAR_PALETTE = ['#1a73e8', '#7b1fa2', '#2e7d32', '#e65100', '#1e2247', '#00838f'];
 
     const BREEDS_BY_SPECIES = {
       Perro: [
@@ -5000,6 +5099,10 @@
       heroInterval: null,
       popStart: 0,
       user: null,
+      deviceGoogleAccounts: [],
+      deviceFacebookAccounts: [],
+      registeredAccounts: [],
+      googlePendingEmail: '',
       cart: [],
       pets: [],
       activePetIds: [],
@@ -5027,6 +5130,10 @@
     function saveStore() {
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify({
+          user: app.user,
+          deviceGoogleAccounts: app.deviceGoogleAccounts,
+          deviceFacebookAccounts: app.deviceFacebookAccounts,
+          registeredAccounts: app.registeredAccounts,
           pets: app.pets,
           activePetIds: app.activePetIds,
           cart: app.cart,
@@ -5043,6 +5150,10 @@
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) {}
       if (saved) {
+        app.user = saved.user || null;
+        app.deviceGoogleAccounts = Array.isArray(saved.deviceGoogleAccounts) ? saved.deviceGoogleAccounts : [];
+        app.deviceFacebookAccounts = Array.isArray(saved.deviceFacebookAccounts) ? saved.deviceFacebookAccounts : [];
+        app.registeredAccounts = Array.isArray(saved.registeredAccounts) ? saved.registeredAccounts : [];
         app.pets = saved.pets || [];
         if (Array.isArray(saved.activePetIds)) app.activePetIds = saved.activePetIds;
         else if (saved.activePetId) app.activePetIds = [saved.activePetId];
@@ -7681,6 +7792,7 @@
 
     function logoutUser() {
       app.user = null;
+      saveStore();
       $('auth-dot').classList.add('hidden');
       syncMobileDockUI();
       closeModal('account-drawer');
@@ -8231,8 +8343,65 @@
       }
     }
 
-    function completeSocialAuth(name, email, provider) {
-      app.user = { name, email, provider };
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = $(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btn) btn.textContent = show ? 'Ocultar' : 'Ver';
+    }
+
+    function pickAvatarColor(seedStr) {
+      let hash = 0;
+      const s = String(seedStr || 'u');
+      for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) % 997;
+      return AVATAR_PALETTE[Math.abs(hash) % AVATAR_PALETTE.length];
+    }
+
+    function formatDisplayNameFromEmail(contact) {
+      const raw = String(contact || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+      if (!raw) return 'Usuario';
+      return raw.split(/\s+/).map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1) : '').join(' ');
+    }
+
+    function rememberDeviceSocialAccount(provider, name, contact, picture = '') {
+      const listKey = provider === 'Google' ? 'deviceGoogleAccounts' : 'deviceFacebookAccounts';
+      const list = app[listKey] || [];
+      const norm = String(contact || '').trim().toLowerCase();
+      const entry = {
+        name: name.trim(),
+        contact: contact.trim(),
+        initial: (name.trim()[0] || 'U').toUpperCase(),
+        color: pickAvatarColor(norm),
+        picture: picture || ''
+      };
+      const idx = list.findIndex((a) => String(a.contact || '').toLowerCase() === norm);
+      if (idx !== -1) list[idx] = { ...list[idx], ...entry };
+      else list.unshift(entry);
+      app[listKey] = list.slice(0, 5);
+    }
+
+    function removeDeviceSocialAccount(provider, contact, ev) {
+      if (ev) ev.stopPropagation();
+      const listKey = provider === 'Google' ? 'deviceGoogleAccounts' : 'deviceFacebookAccounts';
+      const norm = String(contact || '').toLowerCase();
+      app[listKey] = (app[listKey] || []).filter((a) => String(a.contact || '').toLowerCase() !== norm);
+      saveStore();
+      if (provider === 'Google') {
+        renderGoogleDeviceAccounts();
+        if (app.deviceGoogleAccounts.length === 0) setGoogleOAuthView('email');
+      } else {
+        renderFacebookDeviceAccounts();
+      }
+      showToast('Cuenta eliminada de este dispositivo.');
+    }
+
+    function completeSocialAuth(name, email, provider, remember = true, picture = '') {
+      app.user = { name, email, contact: email, provider, picture };
+      if (remember && email) {
+        rememberDeviceSocialAccount(provider, name, email, picture);
+      }
+      saveStore();
       $('auth-dot').classList.remove('hidden');
       syncMobileDockUI();
       closeModal('modal-google-oauth');
@@ -8242,56 +8411,231 @@
       showToast(`¡Hola ${name}! Conectado con ${provider}.`);
     }
 
+    // --- GOOGLE OAUTH REAL (SI HAY googleClientId EN PRODUCCIÓN) + FALLBACK LIMPIO POR DISPOSITIVO ---
+    let __gsiScriptPromise = null;
+    function loadGoogleGsiScript() {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+      if (__gsiScriptPromise) return __gsiScriptPromise;
+      __gsiScriptPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        sc.defer = true;
+        sc.onload = resolve;
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+      return __gsiScriptPromise;
+    }
+
+    function launchRealGoogleOAuth() {
+      loadGoogleGsiScript().then(() => {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: OAUTH_CONFIG.googleClientId,
+          scope: 'openid email profile',
+          prompt: 'select_account',
+          callback: (tokenResp) => {
+            if (!tokenResp || !tokenResp.access_token) return;
+            fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+              headers: { Authorization: 'Bearer ' + tokenResp.access_token }
+            })
+              .then((r) => r.json())
+              .then((profile) => {
+                if (profile && profile.email) {
+                  completeSocialAuth(profile.name || formatDisplayNameFromEmail(profile.email), profile.email, 'Google', true, profile.picture || '');
+                }
+              })
+              .catch(() => openGoogleFallbackModal());
+          }
+        });
+        tokenClient.requestAccessToken();
+      }).catch(() => openGoogleFallbackModal());
+    }
+
     function openGoogleChooser() {
-      toggleGoogleOtherAccount(false);
-      $('google-accounts-list').innerHTML = DETECTED_GOOGLE_ACCOUNTS.map((acc) => `
-        <button type="button" onclick="selectGoogleAccount('${esc(acc.name)}', '${esc(acc.email)}')" class="google-account-row">
-          <span class="w-8 h-8 rounded-full text-white font-semibold text-sm flex items-center justify-center shrink-0" style="background:${acc.color}">${acc.initial}</span>
-          <span class="min-w-0 flex-1">
-            <span class="block text-sm font-medium text-[#202124] truncate">${esc(acc.name)}</span>
-            <span class="block text-xs text-[#5f6368] truncate">${esc(acc.email)}</span>
-          </span>
-        </button>
-      `).join('');
+      const canUseRealOAuth = Boolean(OAUTH_CONFIG.googleClientId && /^https?:$/i.test(location.protocol));
+      if (canUseRealOAuth) {
+        launchRealGoogleOAuth();
+        return;
+      }
+      openGoogleFallbackModal();
+    }
+
+    function openGoogleFallbackModal() {
+      $('google-other-email').value = '';
+      $('google-step2-pass').value = '';
+      $('google-step2-pass').type = 'password';
+      $('google-show-pass').checked = false;
+      $('google-remember-device').checked = true;
+      renderGoogleDeviceAccounts();
+      // Si el visitante ya inició con Google en este dispositivo, muestra sus propias cuentas; si no, abre directo el formulario de ingreso con Google.
+      setGoogleOAuthView(app.deviceGoogleAccounts.length > 0 ? 'chooser' : 'email');
       openModal('modal-google-oauth');
     }
 
-    function selectGoogleAccount(name, email) {
-      completeSocialAuth(name, email, 'Google');
+    function renderGoogleDeviceAccounts() {
+      const list = app.deviceGoogleAccounts || [];
+      $('google-accounts-list').innerHTML = list.map((acc) => `
+        <div class="google-account-row">
+          <button type="button" onclick="selectGoogleAccount('${esc(acc.name)}', '${esc(acc.contact)}', '${esc(acc.picture || '')}')" class="flex items-center gap-3 min-w-0 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer">
+            ${acc.picture
+              ? `<img src="${esc(acc.picture)}" alt="${esc(acc.name)}" class="w-8 h-8 rounded-full object-cover shrink-0" />`
+              : `<span class="w-8 h-8 rounded-full text-white font-semibold text-sm flex items-center justify-center shrink-0" style="background:${esc(acc.color || '#1a73e8')}">${esc(acc.initial || 'U')}</span>`}
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-medium text-[#202124] truncate">${esc(acc.name)}</span>
+              <span class="block text-xs text-[#5f6368] truncate">${esc(acc.contact)}</span>
+            </span>
+          </button>
+          <button type="button" onclick="removeDeviceSocialAccount('Google', '${esc(acc.contact)}', event)" title="Quitar cuenta de este dispositivo" aria-label="Quitar cuenta"
+                  class="w-7 h-7 rounded-full hover:bg-black/10 text-[#5f6368] text-xs flex items-center justify-center shrink-0">✕</button>
+        </div>
+      `).join('');
+      const backBtn = $('google-back-chooser-btn');
+      if (backBtn) backBtn.classList.toggle('hidden', list.length === 0);
     }
 
-    function toggleGoogleOtherAccount(showOther) {
-      $('google-chooser-body').classList.toggle('hidden', showOther);
-      $('google-other-body').classList.toggle('hidden', !showOther);
-      if (showOther) setTimeout(() => $('google-other-email').focus(), 40);
+    function setGoogleOAuthView(view) {
+      $('google-chooser-body').classList.toggle('hidden', view !== 'chooser');
+      $('google-email-body').classList.toggle('hidden', view !== 'email');
+      $('google-pass-body').classList.toggle('hidden', view !== 'password');
+      const backBtn = $('google-back-chooser-btn');
+      if (backBtn) backBtn.classList.toggle('hidden', (app.deviceGoogleAccounts || []).length === 0);
+      if (view === 'email') setTimeout(() => $('google-other-email').focus(), 40);
+      if (view === 'password') setTimeout(() => $('google-step2-pass').focus(), 40);
     }
 
-    function submitGoogleOtherAccount(e) {
+    function selectGoogleAccount(name, email, picture = '') {
+      completeSocialAuth(name, email, 'Google', true, picture);
+    }
+
+    function submitGoogleEmailStep(e) {
       e.preventDefault();
       const email = $('google-other-email').value.trim();
       if (!email) return;
-      const raw = email.split('@')[0].replace(/[._-]+/g, ' ');
-      const name = raw.charAt(0).toUpperCase() + raw.slice(1);
-      completeSocialAuth(name, email, 'Google');
+      app.googlePendingEmail = email;
+      const saved = (app.deviceGoogleAccounts || []).find((a) => String(a.contact || '').toLowerCase() === email.toLowerCase());
+      const suggestedName = saved ? saved.name : formatDisplayNameFromEmail(email);
+      $('google-step2-email-pill').textContent = email;
+      $('google-step2-name').value = suggestedName;
+      $('google-step2-avatar').textContent = (suggestedName[0] || 'U').toUpperCase();
+      $('google-step2-avatar').style.background = pickAvatarColor(email.toLowerCase());
+      $('google-step2-pass').value = '';
+      setGoogleOAuthView('password');
+    }
+
+    function submitGooglePasswordStep(e) {
+      e.preventDefault();
+      const email = app.googlePendingEmail || $('google-other-email').value.trim();
+      const name = $('google-step2-name').value.trim() || formatDisplayNameFromEmail(email);
+      const remember = $('google-remember-device').checked;
+      if (!email) return;
+      completeSocialAuth(name, email, 'Google', remember);
+    }
+
+    // --- FACEBOOK OAUTH REAL (SI HAY facebookAppId EN PRODUCCIÓN) + FALLBACK LIMPIO POR DISPOSITIVO ---
+    let __fbSdkPromise = null;
+    function loadFacebookSdk() {
+      if (window.FB) return Promise.resolve();
+      if (__fbSdkPromise) return __fbSdkPromise;
+      __fbSdkPromise = new Promise((resolve, reject) => {
+        window.fbAsyncInit = function () {
+          window.FB.init({ appId: OAUTH_CONFIG.facebookAppId, cookie: true, xfbml: false, version: 'v21.0' });
+          resolve();
+        };
+        const sc = document.createElement('script');
+        sc.src = 'https://connect.facebook.net/es_LA/sdk.js';
+        sc.async = true;
+        sc.defer = true;
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+      return __fbSdkPromise;
+    }
+
+    function launchRealFacebookOAuth() {
+      loadFacebookSdk().then(() => {
+        window.FB.login((resp) => {
+          if (resp && resp.authResponse) {
+            window.FB.api('/me', { fields: 'name,email,picture' }, (profile) => {
+              if (profile && profile.name) {
+                completeSocialAuth(profile.name, profile.email || 'Cuenta Facebook', 'Facebook', true, profile.picture && profile.picture.data ? profile.picture.data.url : '');
+              }
+            });
+          }
+        }, { scope: 'public_profile,email' });
+      }).catch(() => openFacebookFallbackModal());
     }
 
     function openFacebookPopup() {
+      const canUseRealFb = Boolean(OAUTH_CONFIG.facebookAppId && (location.protocol === 'https:' || location.hostname === 'localhost'));
+      if (canUseRealFb) {
+        launchRealFacebookOAuth();
+        return;
+      }
+      openFacebookFallbackModal();
+    }
+
+    function openFacebookFallbackModal() {
       $('fb-login-contact').value = '';
       $('fb-login-pass').value = '';
+      $('fb-login-pass').type = 'password';
+      $('fb-remember-device').checked = true;
+      $('fb-reg-name').value = '';
+      $('fb-reg-contact').value = '';
+      $('fb-reg-pass').value = '';
+      renderFacebookDeviceAccounts();
+      setFacebookOAuthView('login');
       openModal('modal-facebook-oauth');
     }
 
-    function loginWithDetectedFacebook() {
-      completeSocialAuth('Angie Fonseca', 'angiefonseca.dno@gmail.com', 'Facebook');
+    function setFacebookOAuthView(view) {
+      $('fb-login-view').classList.toggle('hidden', view !== 'login');
+      $('fb-signup-view').classList.toggle('hidden', view !== 'signup');
+      if (view === 'login') setTimeout(() => $('fb-login-contact').focus(), 40);
+      if (view === 'signup') setTimeout(() => $('fb-reg-name').focus(), 40);
+    }
+
+    function renderFacebookDeviceAccounts() {
+      const wrap = $('fb-saved-accounts-wrap');
+      if (!wrap) return;
+      const list = app.deviceFacebookAccounts || [];
+      if (!list.length) {
+        wrap.innerHTML = '';
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.innerHTML = list.map((acc) => `
+        <div class="w-full p-2.5 rounded-xl border border-[#dddfe2] bg-[#f5f6f7] hover:bg-[#ebedf0] flex items-center justify-between gap-2 transition">
+          <button type="button" onclick="completeSocialAuth('${esc(acc.name)}', '${esc(acc.contact)}', 'Facebook', true, '${esc(acc.picture || '')}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left bg-transparent border-0 p-0 cursor-pointer">
+            <span class="w-9 h-9 rounded-full bg-[#1877F2] text-white font-bold text-xs flex items-center justify-center shrink-0">${esc(acc.initial || 'U')}</span>
+            <span class="text-left min-w-0 flex-1">
+              <span class="block text-xs font-bold text-[#1c1e21] truncate">Continuar como ${esc(acc.name)}</span>
+              <span class="block text-[11px] text-[#606770] truncate">${esc(acc.contact)}</span>
+            </span>
+          </button>
+          <button type="button" onclick="removeDeviceSocialAccount('Facebook', '${esc(acc.contact)}', event)" title="Quitar de este dispositivo" aria-label="Quitar cuenta"
+                  class="w-7 h-7 rounded-full hover:bg-black/10 text-[#606770] text-xs flex items-center justify-center shrink-0">✕</button>
+        </div>
+      `).join('');
     }
 
     function submitFacebookPopup(e) {
       e.preventDefault();
       const contact = $('fb-login-contact').value.trim();
+      const remember = $('fb-remember-device').checked;
       if (!contact) return;
-      const raw = contact.includes('@') ? contact.split('@')[0].replace(/[._-]+/g, ' ') : 'Usuario Facebook';
-      const name = raw.charAt(0).toUpperCase() + raw.slice(1);
-      completeSocialAuth(name, contact, 'Facebook');
+      const saved = (app.deviceFacebookAccounts || []).find((a) => String(a.contact || '').toLowerCase() === contact.toLowerCase());
+      const name = saved ? saved.name : (contact.includes('@') ? formatDisplayNameFromEmail(contact) : 'Usuario Facebook');
+      completeSocialAuth(name, contact, 'Facebook', remember);
+    }
+
+    function submitFacebookSignup(e) {
+      e.preventDefault();
+      const name = $('fb-reg-name').value.trim();
+      const contact = $('fb-reg-contact').value.trim();
+      if (!name || !contact) return;
+      completeSocialAuth(name, contact, 'Facebook', true);
     }
 
     function sendRegisterVerificationCode() {
@@ -8340,8 +8684,13 @@
     function submitAuthLogin(e) {
       e.preventDefault();
       const contact = $('auth-login-contact').value.trim();
-      const name = contact.includes('@') ? contact.split('@')[0] : contact;
-      app.user = { name, contact };
+      const err = $('auth-login-error');
+      if (!contact) return;
+      if (err) err.classList.add('hidden');
+      const regMatch = (app.registeredAccounts || []).find((a) => String(a.contact || '').toLowerCase() === contact.toLowerCase());
+      const name = regMatch ? regMatch.name : (contact.includes('@') ? formatDisplayNameFromEmail(contact) : contact);
+      app.user = { name, contact, email: contact.includes('@') ? contact : '' };
+      saveStore();
       $('auth-dot').classList.remove('hidden');
       syncMobileDockUI();
       closeModal('modal-auth');
@@ -8379,7 +8728,11 @@
       }
 
       err.classList.add('hidden');
-      app.user = { name: fullName, contact };
+      const norm = contact.toLowerCase();
+      app.registeredAccounts = (app.registeredAccounts || []).filter((a) => String(a.contact || '').toLowerCase() !== norm);
+      app.registeredAccounts.push({ name: fullName, contact });
+      app.user = { name: fullName, contact, email: contact.includes('@') ? contact : '' };
+      saveStore();
       $('auth-dot').classList.remove('hidden');
       syncMobileDockUI();
       closeModal('modal-auth');
@@ -8916,6 +9269,7 @@
     // =========================================================================
     renderHeroSlides();
     renderHomeBlocks();
+    if (app.user) $('auth-dot').classList.remove('hidden');
     updateCartUI();
     updateFavoritesUI();
     syncPetBadge();
